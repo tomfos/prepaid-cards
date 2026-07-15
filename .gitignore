@@ -1,0 +1,28 @@
+# Secrets locaux
+.env
+.env.*.local
+
+# Backend (Maven / Spring Boot)
+backend/target/
+backend/.mvn/
+backend/*.iml
+
+# Frontend (Angular / npm)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+npm-debug.log*
+
+# IDE
+.idea/
+*.iml
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fichiers temporaires Office
+~$*.docx
+~$*.xlsx
+~$*.pptx

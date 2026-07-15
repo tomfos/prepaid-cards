@@ -1,0 +1,25 @@
+.kpi-progress__head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.kpi-progress__track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.kpi-progress__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--seq-400), var(--color-primary));
+  transition: width 500ms ease;
+}
+
+.kpi-progress__foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+}

@@ -1,0 +1,25 @@
+@if (service.etat(); as demande) {
+  <div class="confirm-backdrop" (click)="service.repondre(false)">
+    <div class="confirm-box card" (click)="$event.stopPropagation()">
+      <div class="confirm-box__icon" [class.is-danger]="demande.dangereux">
+        <app-icon [nom]="demande.dangereux ? 'alert-triangle' : 'shield'" [taille]="14" />
+      </div>
+      <h2 class="text-lg">{{ demande.titre }}</h2>
+      <p class="text-sm text-secondary">{{ demande.message }}</p>
+      <div class="confirm-box__actions">
+        <button type="button" class="btn btn-secondary" (click)="service.repondre(false)">
+          {{ demande.libelleAnnuler || "Annuler" }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-danger]="demande.dangereux"
+          [class.btn-primary]="!demande.dangereux"
+          (click)="service.repondre(true)"
+        >
+          {{ demande.libelleConfirmer || "Confirmer" }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,32 @@
+<div class="donut-chart">
+  <svg viewBox="0 0 100 100" class="donut-chart__svg" role="img" [attr.aria-label]="libelleCentre()">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--chart-grid)" stroke-width="12" />
+    @for (segment of segments(); track segment.label) {
+      <circle
+        cx="50"
+        cy="50"
+        r="40"
+        fill="none"
+        [style.stroke]="segment.couleur"
+        stroke-width="12"
+        stroke-linecap="round"
+        [attr.stroke-dasharray]="longueurArc(segment.pourcentage)"
+        [attr.stroke-dashoffset]="segment.dashoffset"
+        transform="rotate(-90 50 50)"
+      >
+        <title>{{ segment.label }} — {{ segment.valeur }} ({{ segment.pourcentage | number: "1.0-1" }}%)</title>
+      </circle>
+    }
+    <text x="50" y="47" text-anchor="middle" class="donut-chart__total">{{ total() }}</text>
+    <text x="50" y="60" text-anchor="middle" class="donut-chart__label">{{ libelleCentre() }}</text>
+  </svg>
+  <ul class="donut-chart__legende">
+    @for (segment of segments(); track segment.label) {
+      <li>
+        <span class="donut-chart__puce" [style.background]="segment.couleur"></span>
+        <span class="text-sm flex-1">{{ segment.label }}</span>
+        <span class="text-sm tabular-nums" style="font-weight:600">{{ segment.valeur }}</span>
+      </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,70 @@
+// Style de tableau global — s'applique à TOUTE `<table class="data-table">`,
+// qu'elle soit encapsulée dans <app-table-shell> ou posée directement dans une
+// `.card`. Centraliser ici évite qu'un tableau se retrouve sans style parce
+// qu'il n'est pas passé par le composant wrapper (les données ne doivent
+// jamais coller aux bordures).
+
+table.data-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+
+  thead tr {
+    background: var(--color-surface-alt);
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: middle;
+    line-height: 1.4;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr {
+    transition: background var(--transition-fast);
+  }
+
+  tbody tr:hover td {
+    background: var(--color-surface-alt);
+  }
+
+  tbody tr.is-clickable {
+    cursor: pointer;
+  }
+  tbody tr.is-clickable:hover td {
+    background: var(--color-primary-tint);
+  }
+
+  // La première et la dernière colonne respirent davantage que les bords de carte.
+  th:first-child,
+  td:first-child {
+    padding-left: var(--space-6);
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: var(--space-6);
+  }
+}
+
+// Conteneur scrollable minimal pour les tables non encapsulées dans
+// <app-table-shell> (ex. sous-tableaux d'une fiche détail).
+.table-scroll {
+  overflow-x: auto;
+}

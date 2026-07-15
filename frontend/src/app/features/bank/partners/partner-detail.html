@@ -1,0 +1,157 @@
+@if (partenaire(); as p) {
+  <app-page-header eyebrow="Portail Banque · Partenaires" [titre]="p.nom" [description]="LIBELLES_TYPE[p.type] + ' · Partenaire depuis le ' + (p.dateOnboarding | date: 'dd/MM/yyyy')">
+    <div actions>
+      <app-status-badge [label]="badgePartenaire(p.statut).label" [tone]="badgePartenaire(p.statut).tone" />
+      <button type="button" class="btn btn-secondary" (click)="ouvrirEnvoiNotification()">
+        <app-icon nom="send" [taille]="13" /> Envoyer une notification
+      </button>
+      @if (peutGerer()) {
+        @if (p.statut === "actif") {
+          <button type="button" class="btn btn-secondary" (click)="suspendre()">Suspendre</button>
+        } @else if (p.statut === "suspendu") {
+          <button type="button" class="btn btn-secondary" (click)="reactiver()">Réactiver</button>
+        }
+        <button type="button" class="btn btn-danger" (click)="supprimer()"><app-icon nom="trash" [taille]="13" /> Supprimer</button>
+      }
+    </div>
+  </app-page-header>
+
+  <div class="dash-grid dash-grid--stats">
+    <app-stat-card icone="file-text" libelle="Dossiers KYC" [valeur]="dossiers().length | number" accent="primary" />
+    <app-stat-card icone="wallet" libelle="Montant encaissé" [valeur]="(montantEncaisse() | number) + ' XAF'" accent="success" />
+    <app-stat-card icone="credit-card" libelle="Cartes vendues" [valeur]="cartesVendues() | number" accent="violet" />
+    <app-stat-card icone="layers" libelle="Stock de cartes restant" [valeur]="stockRestant() | number" accent="warning" />
+  </div>
+
+  <div class="detail-grid">
+    <div class="stack gap-6">
+      <div class="card">
+        <p class="text-md" style="padding: var(--space-6) var(--space-6) var(--space-4);">Dossiers KYC récents</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Référence</th><th>Client</th><th>Statut</th><th>Date</th></tr></thead>
+            <tbody>
+              @for (d of dossiers().slice(0, 8); track d.id) {
+                <tr>
+                  <td style="font-weight:600;">{{ d.reference }}</td>
+                  <td>{{ clientNom(d.id) }}</td>
+                  <td><app-status-badge [label]="badgeDossier(d.statut).label" [tone]="badgeDossier(d.statut).tone" /></td>
+                  <td class="text-muted">{{ formaterDate(d.dateSoumission) }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" style="text-align:center; padding:var(--space-6);" class="text-muted">Aucun dossier pour ce partenaire.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="text-md" style="padding: var(--space-6) var(--space-6) var(--space-4);">Transactions récentes (temps réel)</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Référence</th><th>Moyen</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead>
+            <tbody>
+              @for (t of transactions(); track t.id) {
+                <tr>
+                  <td style="font-weight:600;">{{ t.reference }}</td>
+                  <td>{{ t.moyen }}</td>
+                  <td class="tabular-nums">{{ t.montant | number }} XAF</td>
+                  <td><app-status-badge [label]="badgeTransaction(t.statut).label" [tone]="badgeTransaction(t.statut).tone" /></td>
+                  <td class="text-muted">{{ ilYA(t.horodatage) }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" style="text-align:center; padding:var(--space-6);" class="text-muted">Aucune transaction pour ce partenaire.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="text-md" style="padding: var(--space-6) var(--space-6) var(--space-4);">Commandes de cartes</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Quantité</th><th>Statut</th><th>Vendues</th><th>Activées</th><th>Date</th></tr></thead>
+            <tbody>
+              @for (c of commandes(); track c.id) {
+                <tr>
+                  <td class="tabular-nums" style="font-weight:600;">{{ c.quantite | number }}</td>
+                  <td><app-status-badge [label]="badgeCommande(c.statut).label" [tone]="badgeCommande(c.statut).tone" /></td>
+                  <td class="tabular-nums">{{ c.quantiteVendue | number }}</td>
+                  <td class="tabular-nums">{{ c.quantiteActivee | number }}</td>
+                  <td class="text-muted">{{ formaterDate(c.dateCommande) }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" style="text-align:center; padding:var(--space-6);" class="text-muted">Aucune commande.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack gap-6">
+      <div class="card card-pad">
+        <p class="text-sm text-muted">Contact principal</p>
+        <p class="text-md">{{ p.contact.nomContact }}</p>
+        <p class="text-sm text-secondary">{{ p.contact.emailContact }}</p>
+        <p class="text-sm text-secondary">{{ p.contact.telephoneContact }}</p>
+        <div class="divider"></div>
+        <p class="text-sm text-muted">Mode d'intégration</p>
+        <p class="text-sm" style="font-weight:600;">{{ p.modeIntegration === "api" ? "API (interface propre)" : "Plateforme clé en main" }}</p>
+        @if (p.lienPlateforme) {
+          <p class="text-xs text-muted tabular-nums" style="margin-top:4px;">{{ p.lienPlateforme }}</p>
+        }
+      </div>
+
+      <div class="card card-pad">
+        <p class="text-sm text-muted" style="margin-bottom: var(--space-3);">Identifiants API</p>
+        @for (c of credentials(); track c.id) {
+          <div class="cred-mini">
+            <p class="tabular-nums text-xs" style="font-weight:700;">{{ c.appId }}</p>
+            <app-status-badge [label]="badgeCredential(c.statut).label" [tone]="badgeCredential(c.statut).tone" />
+          </div>
+        } @empty {
+          <p class="text-sm text-muted">Aucun identifiant généré.</p>
+        }
+      </div>
+
+      <div class="card card-pad">
+        <p class="text-sm text-muted" style="margin-bottom: var(--space-3);">Journal d'activité</p>
+        <ul class="stack gap-3">
+          @for (j of journal(); track j.id) {
+            <li>
+              <p class="text-sm">{{ j.action }}</p>
+              <p class="text-xs text-muted">{{ ilYA(j.horodatage) }} — {{ j.acteurNom }}</p>
+            </li>
+          } @empty {
+            <p class="text-sm text-muted">Aucune activité journalisée.</p>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <app-modal [ouvert]="modalNotifOuverte()" [titre]="'Envoyer une notification à ' + p.nom" (fermeture)="modalNotifOuverte.set(false)">
+    <div class="field">
+      <label class="field-label field-required">Canal</label>
+      <select class="select" [(ngModel)]="canalNotif" name="canalNotif">
+        <option value="email">Email</option>
+        <option value="sms">SMS</option>
+        <option value="in_app">Notification dans l'application</option>
+      </select>
+      <app-field-help>Choisissez comment ce message doit être transmis au contact du partenaire.</app-field-help>
+    </div>
+    <div class="field">
+      <label class="field-label field-required">Message</label>
+      <textarea class="textarea" rows="4" [(ngModel)]="messageNotif" name="messageNotif" placeholder="Ex. Merci de mettre à jour vos coordonnées de contact avant le 30 juillet."></textarea>
+      <app-field-help>Ce message sera envoyé immédiatement et restera visible dans l'historique des notifications du partenaire et dans le journal d'audit.</app-field-help>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%;" [disabled]="!messageNotif.trim() || envoiNotifEnCours()" (click)="envoyerNotification()">
+      <app-icon nom="send" [taille]="14" /> {{ envoiNotifEnCours() ? "Envoi en cours..." : "Envoyer maintenant" }}
+    </button>
+  </app-modal>
+} @else {
+  <div class="card card-pad" style="text-align:center;">Partenaire introuvable.</div>
+}

@@ -1,0 +1,62 @@
+<app-page-header eyebrow="Portail Banque · Module" titre="Dossiers KYC" description="Recherchez, filtrez et consultez l'ensemble des dossiers collectés, quel que soit le canal de vente.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporter()">
+      <app-icon nom="download" [taille]="14" /> Exporter en Excel
+    </button>
+  </div>
+</app-page-header>
+
+<app-table-shell [vide]="pagines().length === 0" messageVide="Aucun dossier ne correspond à ces critères." iconeVide="file-text">
+  <div toolbar>
+    <input
+      class="input"
+      style="max-width:280px;"
+      placeholder="Rechercher par nom, CNI ou référence..."
+      [ngModel]="recherche()"
+      (ngModelChange)="recherche.set($event); page.set(1)"
+    />
+    <select class="select" style="max-width:200px;" [ngModel]="filtreStatut()" (ngModelChange)="filtreStatut.set($event); page.set(1)">
+      <option value="">Tous les statuts</option>
+      @for (s of STATUTS; track s) {
+        <option [value]="s">{{ LIBELLES_STATUT[s] }}</option>
+      }
+    </select>
+    <select class="select" style="max-width:220px;" [ngModel]="filtrePartenaire()" (ngModelChange)="filtrePartenaire.set($event); page.set(1)">
+      <option value="">Tous les partenaires</option>
+      @for (p of partenaires(); track p.id) {
+        <option [value]="p.id">{{ p.nom }}</option>
+      }
+    </select>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Référence</th>
+        <th>Client</th>
+        <th>CNI</th>
+        <th>Partenaire</th>
+        <th>Canal</th>
+        <th>Statut</th>
+        <th>Soumis le</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (d of pagines(); track d.id) {
+        <tr class="is-clickable" [routerLink]="['/banque/dossiers-kyc', d.id]">
+          <td style="font-weight:600;">{{ d.reference }}</td>
+          <td>{{ clientNom(d.id) }}</td>
+          <td class="tabular-nums">{{ clientCni(d.id) }}</td>
+          <td>{{ partenaireNom(d.partenaireId) }}</td>
+          <td class="text-secondary">{{ d.canalOrigine }}</td>
+          <td><app-status-badge [label]="badgeDossier(d.statut).label" [tone]="badgeDossier(d.statut).tone" /></td>
+          <td class="text-muted">{{ formaterDate(d.dateSoumission) }}</td>
+          <td><app-icon nom="chevron-right" [taille]="14" /></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination [page]="page()" [totalElements]="filtres().length" [taillePage]="10" (pageChange)="changerPage($event)" />
+</app-table-shell>

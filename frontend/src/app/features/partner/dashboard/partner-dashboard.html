@@ -1,0 +1,69 @@
+<div class="hero card">
+  <div class="hero__texte">
+    <div class="hero__ligne-top">
+      <h1 class="text-xl">Bonjour, {{ prenomUtilisateur() || partenaireNom() }} 👋</h1>
+      <span class="hero__live"><span class="hero__live-dot"></span> Temps réel</span>
+    </div>
+    <p class="text-xs text-muted" style="margin-bottom: var(--space-3);">{{ partenaireNom() }} · {{ dateAujourdhui() }}</p>
+    <p class="hero__phrase">{{ phraseResume() }}</p>
+  </div>
+  <div class="row gap-3 hero__actions">
+    <a routerLink="/partenaire/commandes" class="btn btn-primary"><app-icon nom="plus" [taille]="14" /> Commander des cartes</a>
+    <a routerLink="/partenaire/transactions" class="btn btn-secondary">Voir les transactions</a>
+  </div>
+</div>
+
+<div class="dash-grid dash-grid--stats">
+  <app-stat-card icone="file-text" libelle="Dossiers KYC" [valeur]="dossiers().length | number" sousLigne="Total" accent="primary" />
+  <app-stat-card
+    icone="wallet"
+    libelle="Encaissé"
+    [valeur]="(montantEncaisse() | number) + ' XAF'"
+    sousLigne="30 derniers jours"
+    accent="success"
+    [tendance]="evolutionMontantPct()"
+  />
+  <app-stat-card icone="trending-up" libelle="Taux de succès" [valeur]="tauxSucces() + '%'" sousLigne="Transactions" accent="violet" />
+  <app-stat-card icone="credit-card" libelle="Cartes vendues" [valeur]="cartesVendues() | number" sousLigne="Stock restant : {{ stockRestant() }}" accent="warning" />
+</div>
+
+<div class="dash-grid dash-grid--stats-2">
+  <a routerLink="/partenaire/dossiers-kyc" class="card card-pad module-card">
+    <div class="module-card__icon is-primary"><app-icon nom="file-text" [taille]="13" /></div>
+    <p class="text-md">Mes dossiers KYC</p>
+    <p class="text-sm text-secondary">Consultez l'état de tous les dossiers rattachés à votre entreprise.</p>
+  </a>
+  <a routerLink="/partenaire/commandes" class="card card-pad module-card">
+    <div class="module-card__icon is-warning"><app-icon nom="layers" [taille]="13" /></div>
+    <p class="text-md">Commandes de cartes</p>
+    <p class="text-sm text-secondary">Commandez de nouveaux lots et suivez votre stock restant.</p>
+  </a>
+  <a routerLink="/partenaire/tokens" class="card card-pad module-card">
+    <div class="module-card__icon is-violet"><app-icon nom="key" [taille]="13" /></div>
+    <p class="text-md">Tokens API</p>
+    <p class="text-sm text-secondary">Consultez vos identifiants et demandez une rotation si besoin.</p>
+  </a>
+  <a routerLink="/partenaire/utilisateurs" class="card card-pad module-card">
+    <div class="module-card__icon is-neutral"><app-icon nom="users" [taille]="13" /></div>
+    <p class="text-md">Utilisateurs</p>
+    <p class="text-sm text-secondary">Gérez les membres de votre équipe et leurs permissions.</p>
+  </a>
+</div>
+
+<div class="card">
+  <p class="text-md" style="padding: var(--space-6) var(--space-6) var(--space-4);">Activité récente</p>
+  <ul class="activite-list">
+    @for (t of activiteRecente(); track t.id) {
+      <li>
+        <span class="activite-list__puce" [class]="'is-' + t.statut"></span>
+        <div class="flex-1">
+          <p class="text-sm">{{ t.reference }} — {{ t.moyen }}</p>
+          <p class="text-xs text-muted">{{ ilYA(t.horodatage) }}</p>
+        </div>
+        <p class="text-sm tabular-nums" style="font-weight:700;">{{ t.montant | number }} XAF</p>
+      </li>
+    } @empty {
+      <li class="text-sm text-muted" style="padding: var(--space-4) 0;">Aucune transaction pour le moment.</li>
+    }
+  </ul>
+</div>

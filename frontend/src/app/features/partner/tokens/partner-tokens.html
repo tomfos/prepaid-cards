@@ -1,0 +1,30 @@
+<app-page-header eyebrow="Portail Partenaire · Module" titre="Tokens API" description="Vos identifiants de connexion à la gateway Afriland First Bank. Le secret n'est jamais réaffiché en clair." />
+
+<div class="card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>App ID</th><th>Secret</th><th>Statut</th><th>Émission</th><th>Expiration</th><th>Dernière utilisation</th><th></th></tr></thead>
+      <tbody>
+        @for (c of credentials(); track c.id) {
+          <tr>
+            <td class="tabular-nums" style="font-weight:600;">{{ c.appId }}</td>
+            <td class="tabular-nums text-muted">{{ c.secretApercu }}</td>
+            <td><app-status-badge [label]="badgeCredential(c.statut).label" [tone]="badgeCredential(c.statut).tone" /></td>
+            <td class="text-muted">{{ c.dateEmission | date: "dd/MM/yyyy" }}</td>
+            <td class="text-muted">{{ c.dateExpiration | date: "dd/MM/yyyy" }}</td>
+            <td class="text-muted">{{ c.derniereUtilisation ? ilYA(c.derniereUtilisation) : "Jamais utilisé" }}</td>
+            <td>
+              @if (c.statut === "actif") {
+                <button type="button" class="btn btn-secondary btn-sm" (click)="demanderRotation(c.id)">
+                  <app-icon nom="refresh" [taille]="11" /> Demander une rotation
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" style="text-align:center; padding:var(--space-8);" class="text-muted">Aucun identifiant actif.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

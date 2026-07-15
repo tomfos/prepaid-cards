@@ -1,0 +1,72 @@
+<app-page-header eyebrow="Portail Banque · Module" titre="Utilisateurs & rôles" description="Employés Afriland authentifiés via Active Directory et gestion de leurs permissions.">
+  <div actions>
+    <button type="button" class="btn btn-primary" (click)="ouvrirModal()">
+      <app-icon nom="plus" [taille]="14" /> Ajouter un utilisateur
+    </button>
+  </div>
+</app-page-header>
+
+<div class="card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Utilisateur</th><th>Identifiant AD</th><th>Rattachement</th><th>Rôle</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        @for (u of utilisateurs(); track u.id) {
+          <tr>
+            <td>
+              <div class="row gap-2">
+                <app-avatar [nom]="u.nom" taille="sm" />
+                <span style="font-weight:600;">{{ u.nom }}</span>
+              </div>
+            </td>
+            <td class="tabular-nums text-secondary">{{ u.identifiantAD }}</td>
+            <td class="text-secondary">{{ u.agenceOuDirection }}</td>
+            <td>
+              <select class="select" style="max-width:220px;" [ngModel]="u.role" (ngModelChange)="changerRole(u.id, $event)">
+                @for (r of ROLES; track r) {
+                  <option [value]="r">{{ LIBELLES_ROLE[r] }}</option>
+                }
+              </select>
+            </td>
+            <td>
+              <span class="badge" [class]="u.actif ? 'badge-success' : 'badge-neutral'">{{ u.actif ? "Actif" : "Désactivé" }}</span>
+            </td>
+            <td>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="basculer(u.id)">{{ u.actif ? "Désactiver" : "Réactiver" }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-modal [ouvert]="modalOuverte()" titre="Ajouter un utilisateur interne" (fermeture)="modalOuverte.set(false)">
+  <div class="field">
+    <label class="field-label field-required">Identifiant Active Directory</label>
+    <input class="input" [(ngModel)]="identifiantAD" name="identifiantAD" placeholder="ex. prenom.nom" />
+    <app-field-help>Cet identifiant doit déjà exister dans l'annuaire Active Directory de la banque.</app-field-help>
+  </div>
+  <div class="field">
+    <label class="field-label field-required">Nom complet</label>
+    <input class="input" [(ngModel)]="nom" name="nom" />
+  </div>
+  <div class="field">
+    <label class="field-label field-required">Email professionnel</label>
+    <input class="input" type="email" [(ngModel)]="email" name="email" />
+  </div>
+  <div class="field">
+    <label class="field-label">Agence / Direction</label>
+    <input class="input" [(ngModel)]="agenceOuDirection" name="agenceOuDirection" placeholder="ex. Agence Douala Akwa" />
+  </div>
+  <div class="field">
+    <label class="field-label field-required">Rôle</label>
+    <select class="select" [(ngModel)]="role" name="role">
+      @for (r of ROLES; track r) {
+        <option [value]="r">{{ LIBELLES_ROLE[r] }}</option>
+      }
+    </select>
+    <app-field-help>Détermine les actions autorisées, selon le principe du moindre privilège.</app-field-help>
+  </div>
+  <button type="button" class="btn btn-primary" style="width:100%;" (click)="creer()">Créer l'utilisateur</button>
+</app-modal>

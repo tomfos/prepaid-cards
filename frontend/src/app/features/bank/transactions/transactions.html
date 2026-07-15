@@ -1,0 +1,57 @@
+<app-page-header eyebrow="Portail Banque · Module" titre="Transactions" description="Flux temps réel des transactions de tous les partenaires. Chaque nouvelle transaction apparaît automatiquement, sans rechargement.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporter()">
+      <app-icon nom="download" [taille]="14" /> Exporter en Excel
+    </button>
+  </div>
+</app-page-header>
+
+<div class="dash-grid dash-grid--stats">
+  <app-stat-card icone="activity" libelle="Sur la période" [valeur]="volume() | number" sousLigne="transactions" accent="primary" />
+  <app-stat-card icone="wallet" libelle="Encaissé" [valeur]="(encaisse() | number) + ' XAF'" accent="success" />
+  <app-stat-card icone="trending-up" libelle="Taux de succès" [valeur]="tauxSucces() + '%'" accent="violet" />
+  <app-stat-card icone="clock" libelle="En attente" [valeur]="enAttente() | number" accent="warning" />
+</div>
+
+<app-table-shell [vide]="pagines().length === 0" iconeVide="activity" messageVide="Aucune transaction ne correspond à ces critères.">
+  <div toolbar>
+    <input class="input" style="max-width:240px;" placeholder="Rechercher payeur, référence..." [ngModel]="recherche()" (ngModelChange)="recherche.set($event); page.set(1)" />
+    <select class="select" style="max-width:200px;" [ngModel]="filtrePartenaire()" (ngModelChange)="filtrePartenaire.set($event); page.set(1)">
+      <option value="">Tous les partenaires</option>
+      @for (p of partenaires(); track p.id) { <option [value]="p.id">{{ p.nom }}</option> }
+    </select>
+    <select class="select" style="max-width:160px;" [ngModel]="filtreStatut()" (ngModelChange)="filtreStatut.set($event); page.set(1)">
+      <option value="">Tous les statuts</option>
+      <option value="succes">Succès</option>
+      <option value="en_attente">En attente</option>
+      <option value="echec">Échec</option>
+    </select>
+    <select class="select" style="max-width:160px;" [ngModel]="filtreMoyen()" (ngModelChange)="filtreMoyen.set($event); page.set(1)">
+      <option value="">Tous les moyens</option>
+      <option value="OM">Orange Money</option>
+      <option value="MoMo">MTN MoMo</option>
+      <option value="SARA">SARA</option>
+    </select>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Référence</th><th>Partenaire</th><th>Payeur</th><th>Moyen</th><th>Montant</th><th>Statut</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      @for (t of pagines(); track t.id) {
+        <tr>
+          <td style="font-weight:600;">{{ t.reference }}</td>
+          <td>{{ partenaireNom(t.partenaireId) }}</td>
+          <td class="text-secondary">{{ t.payeur || "—" }}</td>
+          <td>{{ t.moyen }}</td>
+          <td class="tabular-nums">{{ t.montant | number }} {{ t.devise }}</td>
+          <td><app-status-badge [label]="badgeTransaction(t.statut).label" [tone]="badgeTransaction(t.statut).tone" /></td>
+          <td class="text-muted">{{ formaterDate(t.horodatage) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination [page]="page()" [totalElements]="toutes().length" [taillePage]="12" (pageChange)="changerPage($event)" />
+</app-table-shell>

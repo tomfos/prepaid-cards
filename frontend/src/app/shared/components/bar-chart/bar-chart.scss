@@ -1,0 +1,81 @@
+.bar-chart {
+  position: relative;
+  height: 220px;
+}
+
+.bar-chart__grid {
+  position: absolute;
+  inset: 0 0 28px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bar-chart__gridline {
+  border-top: 1px dashed var(--chart-grid);
+  height: 0;
+}
+
+.bar-chart__bars {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-bottom: 28px;
+}
+
+.bar-chart__col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  min-width: 0;
+}
+
+.bar-chart__bar {
+  width: 60%;
+  min-width: 6px;
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-1);
+  opacity: 0.75;
+  transition:
+    opacity var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.bar-chart__bar.is-active {
+  opacity: 1;
+  background: var(--color-primary-hover);
+}
+
+.bar-chart__x {
+  position: absolute;
+  bottom: -20px;
+  white-space: nowrap;
+  font-size: 9px;
+}
+
+.bar-chart__tooltip {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 8px;
+  background: var(--color-black);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  z-index: 5;
+  pointer-events: none;
+
+  strong {
+    font-size: var(--font-size-sm);
+  }
+}

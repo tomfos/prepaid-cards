@@ -1,0 +1,46 @@
+.donut-chart {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.donut-chart__svg {
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+}
+
+.donut-chart__total {
+  font-size: 17px;
+  font-weight: 800;
+  fill: var(--color-ink);
+}
+
+.donut-chart__label {
+  font-size: 6px;
+  fill: var(--color-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.donut-chart__legende {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 180px;
+}
+
+.donut-chart__legende li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.donut-chart__puce {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

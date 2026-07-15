@@ -1,0 +1,15 @@
+@if (ouvert()) {
+  <div class="modal-backdrop" (click)="fermeture.emit()">
+    <div class="modal-box card" [class]="'is-' + largeur()" (click)="$event.stopPropagation()">
+      <div class="modal-box__header">
+        <h2 class="text-lg">{{ titre() }}</h2>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="fermeture.emit()" aria-label="Fermer">
+          <app-icon nom="x" [taille]="14" />
+        </button>
+      </div>
+      <div class="modal-box__body">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

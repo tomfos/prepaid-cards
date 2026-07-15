@@ -1,0 +1,61 @@
+<app-page-header eyebrow="Portail Banque · Module" titre="Notifications" description="Centre de notifications multicanal : historique des envois et gabarits par événement.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="marquerToutesLues()">
+      <app-icon nom="check" [taille]="14" /> Tout marquer comme lu
+    </button>
+  </div>
+</app-page-header>
+
+<div class="tabs">
+  <button type="button" [class.is-active]="onglet() === 'historique'" (click)="onglet.set('historique')">
+    Historique @if (nonLues()) { <span class="count-badge">{{ nonLues() }}</span> }
+  </button>
+  <button type="button" [class.is-active]="onglet() === 'gabarits'" (click)="onglet.set('gabarits')">Gabarits par événement</button>
+</div>
+
+@if (onglet() === "historique") {
+  <app-table-shell [vide]="historiqueTrie().length === 0" iconeVide="bell" messageVide="Aucune notification pour le moment.">
+    <table class="data-table">
+      <thead><tr><th>Destinataire</th><th>Événement</th><th>Canal</th><th>Message</th><th>Statut</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        @for (n of historiqueTrie(); track n.id) {
+          <tr [style.background]="n.lu ? '' : 'var(--color-primary-tint)'">
+            <td style="font-weight:600;">{{ n.destinataireNom }}</td>
+            <td>{{ LIBELLES_EVENEMENT[n.evenement] }}</td>
+            <td>{{ LIBELLES_CANAL[n.canal] }}</td>
+            <td class="text-secondary truncate" style="max-width:280px;">{{ n.message }}</td>
+            <td><app-status-badge [label]="badgeNotification(n.statutEnvoi).label" [tone]="badgeNotification(n.statutEnvoi).tone" /></td>
+            <td class="text-muted">{{ ilYA(n.horodatage) }}</td>
+            <td>
+              @if (!n.lu) {
+                <button type="button" class="btn btn-ghost btn-sm" (click)="marquerLue(n.id)">Marquer lu</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-table-shell>
+}
+
+@if (onglet() === "gabarits") {
+  <div class="card">
+    <table class="data-table">
+      <thead><tr><th>Événement</th><th>Canal</th><th>Contenu</th><th>Actif</th></tr></thead>
+      <tbody>
+        @for (g of gabarits(); track g.id) {
+          <tr>
+            <td style="font-weight:600;">{{ LIBELLES_EVENEMENT[g.evenement] }}</td>
+            <td>{{ LIBELLES_CANAL[g.canal] }}</td>
+            <td class="text-secondary truncate" style="max-width:420px;">{{ g.corps }}</td>
+            <td>
+              <label class="row gap-2" style="cursor:pointer;">
+                <input type="checkbox" [ngModel]="g.actif" (ngModelChange)="basculerGabarit(g.id, $event)" />
+              </label>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,0 +1,98 @@
+<div class="public-page">
+  <header class="public-header">
+    <div class="public-header__brand">
+      <div class="public-header__logo">AFB</div>
+      <div>
+        <p class="text-md">Afriland First Bank</p>
+        <p class="text-xs text-muted">Paiement de votre carte prépayée</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="public-container">
+    @if (!dossier()) {
+      <div class="card card-pad" style="text-align:center;">
+        <p class="text-md">Dossier introuvable.</p>
+        <a routerLink="/kyc/souscription" class="btn btn-primary" style="margin-top:var(--space-4);">Faire une nouvelle demande</a>
+      </div>
+    } @else if (termine()) {
+      <div class="card card-pad" style="text-align:center;">
+        <div class="payment__success-icon"><app-icon nom="check-circle" [taille]="18" /></div>
+        @if (moyenChoisi() === "SARA") {
+          <h2 class="text-lg">Reçu transmis avec succès</h2>
+          <p class="text-secondary">Votre reçu SARA est en cours de vérification par Afriland First Bank. Vous recevrez une notification dès sa validation.</p>
+        } @else {
+          <h2 class="text-lg">Paiement confirmé</h2>
+          <p class="text-secondary">Votre paiement de {{ montant | number }} XAF a été reçu. Votre carte sera activée après vérification finale de votre dossier.</p>
+        }
+        <a routerLink="/kyc/suivi" class="btn btn-primary" style="margin-top:var(--space-6);">Suivre mon dossier</a>
+      </div>
+    } @else {
+      <div class="card card-pad" style="margin-bottom: var(--space-6); text-align:center;">
+        <p class="eyebrow">Dossier {{ dossier()!.reference }}</p>
+        <p class="text-xs text-muted">Montant à payer</p>
+        <p class="text-3xl tabular-nums">{{ montant | number }} <span class="text-lg text-muted">XAF</span></p>
+      </div>
+
+      <div class="card card-pad">
+        <h2 class="text-lg" style="margin-bottom: var(--space-1);">Choisissez votre moyen de paiement</h2>
+        <p class="text-sm text-secondary" style="margin-bottom: var(--space-5);">Le montant est fixe et correspond au tarif standard de la carte prépayée Afriland First Bank.</p>
+
+        <div class="payment__moyens">
+          <button type="button" class="payment__moyen" [class.is-active]="moyenChoisi() === 'OM'" (click)="choisir('OM')">
+            <span class="payment__pastille" style="background:#FF7900;">OM</span>
+            Orange Money
+          </button>
+          <button type="button" class="payment__moyen" [class.is-active]="moyenChoisi() === 'MoMo'" (click)="choisir('MoMo')">
+            <span class="payment__pastille" style="background:#FFCC00; color:#111;">MoMo</span>
+            MTN Mobile Money
+          </button>
+          <button type="button" class="payment__moyen" [class.is-active]="moyenChoisi() === 'SARA'" (click)="choisir('SARA')">
+            <span class="payment__pastille" style="background: var(--color-primary);">S</span>
+            SARA (Afriland)
+          </button>
+        </div>
+
+        @if (moyenChoisi() === "OM" || moyenChoisi() === "MoMo") {
+          <div class="payment__panel">
+            <p class="text-sm text-secondary">
+              Vous allez recevoir une invite de paiement {{ moyenChoisi() === "OM" ? "Orange Money" : "MTN Mobile Money" }} sur votre téléphone pour confirmer le règlement de {{ montant | number }} XAF.
+            </p>
+            <button type="button" class="btn btn-primary" style="width:100%; margin-top:var(--space-4);" [disabled]="enCours()" (click)="payerOMouMoMo()">
+              {{ enCours() ? "Confirmation en cours..." : "Confirmer le paiement" }}
+            </button>
+          </div>
+        }
+
+        @if (moyenChoisi() === "SARA") {
+          <div class="payment__panel">
+            <p class="text-sm text-secondary" style="margin-bottom: var(--space-4);">
+              Les paiements SARA se font pour le moment de façon guidée, en attendant l'ouverture complète du service. Suivez les 2 étapes ci-dessous :
+            </p>
+            <ol class="payment__guide">
+              <li>
+                <strong>1. Effectuez le virement</strong>
+                <p class="text-sm text-secondary">Envoyez {{ montant | number }} XAF vers le compte SARA suivant : <strong class="tabular-nums">{{ compteSara }}</strong></p>
+              </li>
+              <li>
+                <strong>2. Déposez votre reçu</strong>
+                <p class="text-sm text-secondary">Importez une photo ou capture d'écran du reçu de virement, puis indiquez sa référence.</p>
+              </li>
+            </ol>
+
+            <app-file-capture titre="Reçu de paiement SARA" mode="fichier" (capture)="recuSara.set($event)" />
+            <div class="field">
+              <label class="field-label field-required">Référence du reçu</label>
+              <input class="input" [ngModel]="referenceRecu()" (ngModelChange)="referenceRecu.set($event)" name="referenceRecu" placeholder="ex. SARA-TRX-8842" />
+              <app-field-help>C'est le numéro de référence indiqué sur votre reçu de virement, il permet à la banque de retrouver et vérifier votre paiement.</app-field-help>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width:100%;" [disabled]="!peutValiderSara() || enCours()" (click)="soumettreSara()">
+              {{ enCours() ? "Envoi en cours..." : "Transmettre mon reçu" }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

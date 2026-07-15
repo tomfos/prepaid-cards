@@ -1,0 +1,14 @@
+<div class="pagination">
+  <p class="text-xs text-muted">
+    {{ debut() }}–{{ fin() }} sur {{ totalElements() }}
+  </p>
+  <div class="row gap-2">
+    <button type="button" class="btn btn-secondary btn-icon btn-sm" [disabled]="page() <= 1" (click)="precedent()" aria-label="Page précédente">
+      <app-icon nom="chevron-left" [taille]="14" />
+    </button>
+    <span class="text-xs">Page {{ page() }} / {{ totalPages() }}</span>
+    <button type="button" class="btn btn-secondary btn-icon btn-sm" [disabled]="page() >= totalPages()" (click)="suivant()" aria-label="Page suivante">
+      <app-icon nom="chevron-right" [taille]="14" />
+    </button>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<app-page-header eyebrow="Portail Banque · Sécurité" titre="Journal d'audit" description="Traçabilité infalsifiable de toute action sensible, conservée au minimum 5 ans.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporter()">
+      <app-icon nom="download" [taille]="14" /> Exporter en Excel
+    </button>
+  </div>
+</app-page-header>
+
+<app-table-shell [vide]="pagines().length === 0" iconeVide="shield" messageVide="Aucune entrée d'audit ne correspond à cette recherche.">
+  <div toolbar>
+    <input class="input" style="max-width:320px;" placeholder="Rechercher une action, un acteur..." [ngModel]="recherche()" (ngModelChange)="recherche.set($event); page.set(1)" />
+  </div>
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Acteur</th><th>Rôle</th><th>Action</th><th>Entité</th><th>Détail</th></tr></thead>
+    <tbody>
+      @for (e of pagines(); track e.id) {
+        <tr>
+          <td class="text-muted" style="white-space:nowrap;">{{ formaterDate(e.horodatage) }}</td>
+          <td style="font-weight:600;">{{ e.acteurNom }}</td>
+          <td class="text-secondary">{{ e.acteurRole }}</td>
+          <td>{{ e.action }}</td>
+          <td><span class="badge badge-neutral">{{ e.entiteConcernee }}</span></td>
+          <td class="text-secondary truncate" style="max-width:360px;">{{ e.detail }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <app-pagination [page]="page()" [totalElements]="filtres().length" [taillePage]="15" (pageChange)="changerPage($event)" />
+</app-table-shell>

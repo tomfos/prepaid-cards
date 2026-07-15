@@ -1,0 +1,69 @@
+<app-page-header eyebrow="Portail Banque · Module" titre="Partenaires" description="FinTech, établissements de microfinance et agences distribuant les cartes prépayées.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporter()">
+      <app-icon nom="download" [taille]="14" /> Exporter
+    </button>
+    @if (peutGerer()) {
+      <a routerLink="/banque/partenaires/nouveau" class="btn btn-primary">
+        <app-icon nom="plus" [taille]="14" /> Créer un partenaire
+      </a>
+    }
+  </div>
+</app-page-header>
+
+<app-table-shell [vide]="filtres().length === 0" iconeVide="building" messageVide="Aucun partenaire ne correspond à ces critères.">
+  <div toolbar>
+    <input class="input" style="max-width:280px;" placeholder="Rechercher un partenaire..." [ngModel]="recherche()" (ngModelChange)="recherche.set($event)" />
+    <select class="select" style="max-width:220px;" [ngModel]="filtreType()" (ngModelChange)="filtreType.set($event)">
+      <option value="">Tous les types</option>
+      <option value="EMF">Établissement de Microfinance</option>
+      <option value="FinTech">FinTech</option>
+      <option value="Agence">Agence</option>
+      <option value="Banque">Banque</option>
+    </select>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Partenaire</th>
+        <th>Type</th>
+        <th>Cartes vendues</th>
+        <th>Contact</th>
+        <th>Statut</th>
+        <th>Onboarding</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of filtres(); track p.id) {
+        <tr class="is-clickable" [routerLink]="['/banque/partenaires', p.id]">
+          <td>
+            <p style="font-weight:600;">{{ p.nom }}</p>
+            <p class="text-xs text-muted">{{ p.codePartenaire }}</p>
+          </td>
+          <td>{{ LIBELLES_TYPE[p.type] }}</td>
+          <td class="tabular-nums" style="font-weight:600;">{{ cartesVendues(p.id) }}</td>
+          <td>
+            <p class="text-sm">{{ p.contact.nomContact }}</p>
+            <p class="text-xs text-muted">{{ p.contact.emailContact }}</p>
+          </td>
+          <td><app-status-badge [label]="badgePartenaire(p.statut).label" [tone]="badgePartenaire(p.statut).tone" /></td>
+          <td class="text-muted">{{ p.dateOnboarding | date: "dd/MM/yyyy" }}</td>
+          <td>
+            @if (peutGerer()) {
+              <div class="row gap-2">
+                @if (p.statut === "actif") {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="suspendre(p, $event)">Suspendre</button>
+                } @else {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="reactiver(p, $event)">Réactiver</button>
+                }
+                <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(p, $event)">Supprimer</button>
+              </div>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</app-table-shell>

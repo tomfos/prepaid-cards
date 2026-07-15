@@ -1,0 +1,62 @@
+<app-page-header eyebrow="Portail Banque · Partenaires" titre="Créer un partenaire" description="À l'enregistrement, les identifiants API (App ID, secret, token) sont générés automatiquement et envoyés par email au contact indiqué." />
+
+<div class="card card-pad" style="max-width:640px;">
+  <p class="text-md" style="margin-bottom: var(--space-5);">Identification de l'entreprise</p>
+
+  <div class="field">
+    <label class="field-label field-required">Raison sociale</label>
+    <input class="input" [(ngModel)]="raisonSociale" name="raisonSociale" placeholder="ex. PayNova Technologies SAS" />
+    <app-field-help>Le nom légal complet de l'entreprise partenaire, tel qu'il apparaît sur son registre de commerce.</app-field-help>
+  </div>
+
+  <div class="grid grid-2" style="gap: var(--space-4);">
+    <div class="field">
+      <label class="field-label field-required">Type de partenaire</label>
+      <select class="select" [(ngModel)]="type" name="type">
+        <option value="FinTech">FinTech</option>
+        <option value="EMF">Établissement de Microfinance</option>
+        <option value="Agence">Agence Afriland</option>
+      </select>
+      <app-field-help>Détermine les règles de cloisonnement et de reporting appliquées à ce partenaire.</app-field-help>
+    </div>
+    <div class="field">
+      <label class="field-label field-required">Code partenaire</label>
+      <input class="input" [(ngModel)]="codePartenaire" name="codePartenaire" placeholder="ex. PAYNOVA" style="text-transform:uppercase;" />
+      <app-field-help>Identifiant court et unique utilisé dans les buckets de stockage et les journaux (lettres, chiffres, sans espaces).</app-field-help>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label field-required">Mode d'intégration</label>
+    <div class="row gap-4">
+      <label class="row gap-2"><input type="radio" name="modeIntegration" value="api" [(ngModel)]="modeIntegration" /> <span class="text-sm">API (le partenaire a sa propre interface)</span></label>
+      <label class="row gap-2"><input type="radio" name="modeIntegration" value="cle_en_main" [(ngModel)]="modeIntegration" /> <span class="text-sm">Plateforme clé en main (lien fourni)</span></label>
+    </div>
+    <app-field-help>Choisissez "API" si l'entreprise a ses propres développeurs, ou "clé en main" pour lui fournir une page de vente prête à l'emploi sans développement de sa part.</app-field-help>
+  </div>
+
+  <div class="divider"></div>
+  <p class="text-md" style="margin-bottom: var(--space-5);">Contact principal</p>
+
+  <div class="field">
+    <label class="field-label field-required">Nom du contact</label>
+    <input class="input" [(ngModel)]="nomContact" name="nomContact" placeholder="ex. Christian Fotso" />
+    <app-field-help>La personne qui recevra les identifiants d'accès et les notifications importantes.</app-field-help>
+  </div>
+
+  <div class="grid grid-2" style="gap: var(--space-4);">
+    <div class="field">
+      <label class="field-label field-required">Email</label>
+      <input class="input" type="email" [(ngModel)]="emailContact" name="emailContact" placeholder="contact@entreprise.cm" />
+      <app-field-help>C'est à cette adresse que sera envoyé le lien vers la plateforme et les identifiants API.</app-field-help>
+    </div>
+    <div class="field">
+      <label class="field-label">Téléphone</label>
+      <input class="input" [(ngModel)]="telephoneContact" name="telephoneContact" placeholder="+237 6XX XXX XXX" />
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-primary" style="width:100%; margin-top: var(--space-4);" [disabled]="!valide || enCours()" (click)="creer()">
+    <app-icon nom="plus" [taille]="14" /> {{ enCours() ? "Création en cours..." : "Créer le partenaire et générer ses identifiants" }}
+  </button>
+</div>

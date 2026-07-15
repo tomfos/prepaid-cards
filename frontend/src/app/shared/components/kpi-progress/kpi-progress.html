@@ -1,0 +1,13 @@
+<div class="kpi-progress">
+  <div class="kpi-progress__head">
+    <span class="text-sm text-secondary">{{ libelle() }}</span>
+    <span class="text-sm tabular-nums" style="font-weight:700">{{ pourcentage() | number: "1.1-1" }}%</span>
+  </div>
+  <div class="kpi-progress__track">
+    <div class="kpi-progress__fill" [style.width.%]="pourcentage()"></div>
+  </div>
+  <div class="kpi-progress__foot text-xs text-muted">
+    <span class="tabular-nums">{{ valeur() | number }}</span>
+    <span>objectif {{ objectif() | number }}</span>
+  </div>
+</div>

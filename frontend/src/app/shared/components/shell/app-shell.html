@@ -1,0 +1,92 @@
+<div class="shell" [class.is-mobile-open]="ouvertMobile()">
+  @if (ouvertMobile()) {
+    <div class="shell__backdrop" (click)="fermerMobile()"></div>
+  }
+
+  <aside class="shell__sidebar">
+    <div class="shell__brand">
+      <div class="shell__logo">AFB</div>
+      <div>
+        <p class="shell__brand-titre">{{ marque() }}</p>
+        <p class="shell__brand-sous">{{ sousMarque() }}</p>
+      </div>
+      <button type="button" class="shell__fermer btn btn-ghost btn-icon" (click)="fermerMobile()" aria-label="Fermer le menu">
+        <app-icon nom="x" [taille]="14" />
+      </button>
+    </div>
+
+    <nav class="shell__nav">
+      @for (section of sections(); track section.titre) {
+        <div class="shell__section">
+          @if (section.titre) {
+            <p class="shell__section-titre">{{ section.titre }}</p>
+          }
+          @for (item of section.items; track item.route) {
+            <a
+              class="shell__nav-item"
+              [routerLink]="item.route"
+              routerLinkActive="is-active"
+              (click)="fermerMobile()"
+            >
+              <app-icon [nom]="item.icone" [taille]="12" />
+              <span>{{ item.label }}</span>
+              @if (item.badge) {
+                <span class="shell__nav-badge">{{ item.badge }}</span>
+              }
+            </a>
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="shell__footer">
+      <p class="text-xs text-muted">Plateforme de Centralisation KYC<br />et Vente de Cartes Prépayées</p>
+      <p class="text-xs" style="font-weight:700; margin-top:4px;">Afriland First Bank</p>
+    </div>
+  </aside>
+
+  <div class="shell__main">
+    <header class="shell__topbar">
+      <button type="button" class="shell__burger btn btn-ghost btn-icon" (click)="basculerMobile()" aria-label="Ouvrir le menu">
+        <app-icon nom="menu" [taille]="13" />
+      </button>
+
+      <div class="shell__fil">
+        @if (itemActif(); as page) {
+          <span class="shell__page-icon"><app-icon [nom]="page.icone" [taille]="13" /></span>
+        }
+        <div class="stack" style="gap:0;">
+          @if (fil().length) {
+            <p class="eyebrow" style="margin-bottom:1px;">{{ fil().join(" · ") }}</p>
+          }
+          <p class="shell__page-titre">{{ itemActif()?.label }}</p>
+        </div>
+        @if (badgeContexte()) {
+          <span class="badge" [class]="badgeContexteType() === 'warning' ? 'badge-warning' : 'badge-primary'">{{ badgeContexte() }}</span>
+        }
+      </div>
+
+      <div class="shell__user">
+        <ng-content select="[topbar-extra]" />
+        @if (nomUtilisateur()) {
+          <div class="shell__user-info">
+            <app-avatar [nom]="nomUtilisateur()" taille="sm" />
+            <div>
+              <p class="text-sm" style="font-weight:600; line-height:1.2;">{{ nomUtilisateur() }}</p>
+              @if (roleUtilisateur()) {
+                <p class="text-xs text-muted" style="line-height:1.2;">{{ roleUtilisateur() }}</p>
+              }
+            </div>
+          </div>
+        }
+        <button type="button" class="btn btn-secondary btn-sm" (click)="deconnexion.emit()">
+          <app-icon nom="logout" [taille]="12" /> <span class="shell__logout-label">Déconnexion</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

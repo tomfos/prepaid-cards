@@ -1,0 +1,11 @@
+<div class="card table-shell">
+  <div class="table-shell__toolbar">
+    <ng-content select="[toolbar]" />
+  </div>
+  <div class="table-shell__scroll" [hidden]="vide()">
+    <ng-content />
+  </div>
+  @if (vide()) {
+    <app-empty-state [icone]="iconeVide()" [titre]="messageVide()" />
+  }
+</div>

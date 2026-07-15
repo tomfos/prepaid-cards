@@ -1,0 +1,22 @@
+<div class="stat-card card card-pad">
+  <div class="row" style="justify-content:space-between; align-items:flex-start;">
+    <div class="stat-card__icon" [class]="'is-' + accent()">
+      <app-icon [nom]="icone()" [taille]="14" />
+    </div>
+    @if (tendance() !== null) {
+      <span
+        class="stat-card__tendance"
+        [class.is-bonne]="(tendance()! >= 0) === hausseEstPositive()"
+        [class.is-mauvaise]="(tendance()! >= 0) !== hausseEstPositive()"
+      >
+        <app-icon [nom]="tendance()! >= 0 ? 'arrow-up-right' : 'arrow-down-right'" [taille]="10" />
+        {{ tendance()! >= 0 ? "+" : "" }}{{ tendance() }}{{ "%" }}
+      </span>
+    }
+  </div>
+  <p class="eyebrow stat-card__label">{{ libelle() }}</p>
+  <p class="stat-card__value tabular-nums">{{ valeur() ?? 0 }}</p>
+  @if (sousLigne()) {
+    <p class="text-xs text-muted">{{ sousLigne() }}</p>
+  }
+</div>

@@ -1,0 +1,41 @@
+<div class="file-capture">
+  <p class="field-label">{{ titre() }}</p>
+
+  @if (apercu()) {
+    <div class="file-capture__apercu">
+      <img [src]="apercu()" alt="Aperçu du document capturé" />
+      <button type="button" class="btn btn-secondary btn-sm" (click)="effacer()">
+        <app-icon nom="refresh" [taille]="12" /> Reprendre
+      </button>
+    </div>
+  } @else if (mode() === "camera") {
+    @if (cameraActive()) {
+      <div class="file-capture__camera">
+        <video #video muted playsinline></video>
+        <button type="button" class="btn btn-primary" (click)="capturerPhoto()">
+          <app-icon nom="camera" [taille]="14" /> Prendre la photo
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="file-capture__dropzone" (click)="demarrerCamera()">
+        <app-icon nom="camera" [taille]="15" />
+        <span class="text-sm">Activer la caméra pour prendre une photo</span>
+      </button>
+      @if (erreurCamera()) {
+        <p class="field-error">{{ erreurCamera() }}</p>
+        <label class="file-capture__fallback btn btn-secondary btn-sm">
+          <app-icon nom="upload" [taille]="12" /> Importer une photo à la place
+          <input type="file" accept="image/*" (change)="surFichierSelectionne($event)" hidden />
+        </label>
+      }
+    }
+  } @else {
+    <label class="file-capture__dropzone">
+      <app-icon nom="upload" [taille]="15" />
+      <span class="text-sm">Cliquez pour importer une photo (JPG, PNG)</span>
+      <input type="file" accept="image/*" (change)="surFichierSelectionne($event)" hidden />
+    </label>
+  }
+
+  <canvas #canvas hidden></canvas>
+</div>

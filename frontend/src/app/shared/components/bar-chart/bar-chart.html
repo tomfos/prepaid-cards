@@ -1,0 +1,25 @@
+<div class="bar-chart">
+  <div class="bar-chart__grid">
+    @for (ligne of [0, 1, 2, 3]; track ligne) {
+      <div class="bar-chart__gridline"></div>
+    }
+  </div>
+  <div class="bar-chart__bars">
+    @for (point of donnees(); track point.label; let i = $index) {
+      <div
+        class="bar-chart__col"
+        (mouseenter)="survolerIndex(i)"
+        (mouseleave)="survolerIndex(null)"
+      >
+        @if (survole() === i) {
+          <div class="bar-chart__tooltip">
+            <strong>{{ formaterValeur(point.valeur) }}</strong>
+            <span>{{ point.label }}</span>
+          </div>
+        }
+        <div class="bar-chart__bar" [style.height.%]="hauteurPct(point.valeur)" [class.is-active]="survole() === i"></div>
+        <span class="bar-chart__x text-xs text-muted">{{ point.label }}</span>
+      </div>
+    }
+  </div>
+</div>

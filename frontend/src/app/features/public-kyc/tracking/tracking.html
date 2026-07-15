@@ -1,0 +1,83 @@
+<div class="public-page">
+  <header class="public-header">
+    <div class="public-header__brand">
+      <div class="public-header__logo">AFB</div>
+      <div>
+        <p class="text-md">Afriland First Bank</p>
+        <p class="text-xs text-muted">Suivi de dossier</p>
+      </div>
+    </div>
+    <a routerLink="/kyc/souscription" class="text-sm text-primary-brand" style="font-weight:600;">Nouvelle souscription →</a>
+  </header>
+
+  <div class="public-container">
+    <div class="card card-pad" style="margin-bottom: var(--space-6);">
+      <h2 class="text-lg" style="margin-bottom: var(--space-1);">Suivre l'état de mon dossier</h2>
+      <p class="text-sm text-secondary" style="margin-bottom: var(--space-5);">
+        Saisissez la référence reçue par email ou SMS lors de votre souscription (ex. KYC-2026-000123).
+      </p>
+      <div class="row gap-3">
+        <input class="input" [ngModel]="reference()" (ngModelChange)="reference.set($event)" name="reference" placeholder="KYC-2026-000123" (keyup.enter)="rechercher()" />
+        <button type="button" class="btn btn-primary" (click)="rechercher()">
+          <app-icon nom="search" [taille]="14" /> Rechercher
+        </button>
+      </div>
+    </div>
+
+    @if (recherchee() && !dossier()) {
+      <div class="card card-pad" style="text-align:center;">
+        <app-icon nom="alert-circle" [taille]="15" />
+        <p class="text-md" style="margin-top:var(--space-3);">Aucun dossier ne correspond à cette référence.</p>
+        <p class="text-sm text-muted">Vérifiez la référence indiquée dans votre email de confirmation.</p>
+      </div>
+    }
+
+    @if (dossier(); as d) {
+      <div class="card card-pad">
+        <div class="row" style="justify-content:space-between; margin-bottom: var(--space-5);">
+          <div>
+            <p class="eyebrow">Dossier {{ d.reference }}</p>
+            <p class="text-md">{{ client()?.prenom }} {{ client()?.nom }}</p>
+          </div>
+          <span class="badge" [class]="'badge-' + badge(d.statut).tone">{{ badge(d.statut).tone === 'critical' ? 'Rejeté' : libelle(d.statut) }}</span>
+        </div>
+
+        @if (d.statut !== "rejete") {
+          <ol class="tracking-steps">
+            @for (etape of ETAPES; track etape; let i = $index) {
+              <li [class.is-done]="i <= indexEtape()" [class.is-current]="i === indexEtape()">
+                <span class="tracking-steps__bullet">
+                  @if (i <= indexEtape()) { <app-icon nom="check" [taille]="10" /> }
+                </span>
+                <span class="text-xs">{{ libelle(etape) }}</span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <div class="badge badge-critical" style="margin-bottom: var(--space-4);">Motif : {{ d.motifRejet }}</div>
+        }
+
+        @if (carte()) {
+          <div class="tracking-carte">
+            <app-icon nom="credit-card" [taille]="13" />
+            <div>
+              <p class="text-xs text-muted">Votre carte est active</p>
+              <p class="tabular-nums" style="font-weight:700; letter-spacing: 0.05em;">{{ panAffiche() }}</p>
+            </div>
+          </div>
+        }
+
+        <div class="divider"></div>
+        <p class="text-sm" style="font-weight:600; margin-bottom: var(--space-3);">Historique</p>
+        <ul class="tracking-historique">
+          @for (h of d.historique; track h.horodatage) {
+            <li>
+              <span class="text-sm">{{ libelle(h.statut) }}</span>
+              <span class="text-xs text-muted">{{ formaterDate(h.horodatage) }} — {{ h.auteur }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</div>

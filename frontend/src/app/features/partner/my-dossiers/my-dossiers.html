@@ -1,0 +1,38 @@
+<app-page-header eyebrow="Portail Partenaire · Module" titre="Mes dossiers KYC" description="Vous ne voyez que les dossiers rattachés à votre entreprise — cloisonnement strict entre partenaires.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporter()">
+      <app-icon nom="download" [taille]="14" /> Exporter
+    </button>
+    <a [routerLink]="['/kyc/souscription']" [queryParams]="{ partenaire: codePartenaire() }" class="btn btn-primary" target="_blank">
+      <app-icon nom="plus" [taille]="14" /> Nouvelle souscription
+    </a>
+  </div>
+</app-page-header>
+
+<app-table-shell [vide]="pagines().length === 0" iconeVide="file-text" messageVide="Aucun dossier ne correspond à ces critères.">
+  <div toolbar>
+    <input class="input" style="max-width:280px;" placeholder="Rechercher par nom, CNI, référence..." [ngModel]="recherche()" (ngModelChange)="recherche.set($event); page.set(1)" />
+    <select class="select" style="max-width:200px;" [ngModel]="filtreStatut()" (ngModelChange)="filtreStatut.set($event); page.set(1)">
+      <option value="">Tous les statuts</option>
+      @for (s of STATUTS; track s) {
+        <option [value]="s">{{ LIBELLES_STATUT[s] }}</option>
+      }
+    </select>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Référence</th><th>Client</th><th>Statut</th><th>Soumis le</th></tr></thead>
+    <tbody>
+      @for (d of pagines(); track d.id) {
+        <tr>
+          <td style="font-weight:600;">{{ d.reference }}</td>
+          <td>{{ clientNom(d.id) }}</td>
+          <td><app-status-badge [label]="badgeDossier(d.statut).label" [tone]="badgeDossier(d.statut).tone" /></td>
+          <td class="text-muted">{{ formaterDate(d.dateSoumission) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination [page]="page()" [totalElements]="filtres().length" [taillePage]="10" (pageChange)="changerPage($event)" />
+</app-table-shell>

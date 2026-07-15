@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.settings-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--color-line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.settings-swatches {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.settings-swatch {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+
+  &.is-selected {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+}

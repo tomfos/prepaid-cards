@@ -1,0 +1,10 @@
+@use "styles/tokens";
+@use "styles/reset";
+@use "styles/typography";
+@use "styles/utilities";
+@use "styles/tables";
+@use "styles/public";
+
+:root {
+  color-scheme: light;
+}

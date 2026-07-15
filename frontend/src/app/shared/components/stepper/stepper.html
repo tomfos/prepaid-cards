@@ -1,0 +1,26 @@
+<ol class="stepper">
+  @for (etape of etapes(); track etape.titre; let i = $index) {
+    <li
+      class="stepper__item"
+      [class.is-active]="i === etapeActive()"
+      [class.is-done]="i < etapeActive()"
+    >
+      <span class="stepper__bullet">
+        @if (i < etapeActive()) {
+          <app-icon nom="check" [taille]="12" />
+        } @else {
+          {{ i + 1 }}
+        }
+      </span>
+      <span class="stepper__text">
+        <span class="stepper__titre">{{ etape.titre }}</span>
+        @if (etape.sousTitre) {
+          <span class="stepper__sous-titre">{{ etape.sousTitre }}</span>
+        }
+      </span>
+      @if (i < etapes().length - 1) {
+        <span class="stepper__ligne"></span>
+      }
+    </li>
+  }
+</ol>

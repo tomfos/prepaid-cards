@@ -1,0 +1,88 @@
+@if (dossier(); as d) {
+  <app-page-header eyebrow="Portail Banque · Dossiers KYC" [titre]="'Dossier ' + d.reference" [description]="'Soumis le ' + formaterDate(d.dateSoumission) + ' via ' + d.canalOrigine">
+    <div actions>
+      <button type="button" class="btn btn-ghost" (click)="retour()"><app-icon nom="chevron-left" [taille]="14" /> Retour</button>
+      @if (peutRejeter() && (d.statut === "soumis" || d.statut === "paye")) {
+        <button type="button" class="btn btn-danger" (click)="rejeter()"><app-icon nom="x" [taille]="14" /> Rejeter</button>
+      }
+    </div>
+  </app-page-header>
+
+  <div class="detail-grid">
+    <div class="stack gap-6">
+      <div class="card card-pad">
+        <div class="row" style="justify-content:space-between; margin-bottom: var(--space-5);">
+          <p class="text-md">Informations client</p>
+          <app-status-badge [label]="badgeDossier(d.statut).label" [tone]="badgeDossier(d.statut).tone" />
+        </div>
+        <dl class="recap">
+          <div><dt>Nom complet</dt><dd>{{ client()?.prenom }} {{ client()?.nom }}</dd></div>
+          <div><dt>Numéro de CNI</dt><dd class="tabular-nums">{{ client()?.numeroCNI }}</dd></div>
+          <div><dt>Téléphone</dt><dd class="tabular-nums">{{ client()?.telephone }}</dd></div>
+          <div><dt>Email</dt><dd>{{ client()?.email }}</dd></div>
+          <div><dt>Partenaire d'origine</dt><dd>{{ partenaire()?.nom }}</dd></div>
+          <div><dt>Canal</dt><dd>{{ d.canalOrigine }}</dd></div>
+        </dl>
+        @if (d.motifRejet) {
+          <div class="badge badge-critical" style="margin-top:var(--space-4);">Motif du rejet : {{ d.motifRejet }}</div>
+        }
+      </div>
+
+      <div class="card card-pad">
+        <p class="text-md" style="margin-bottom: var(--space-5);">Documents déposés (MinIO → NAS)</p>
+        <div class="doc-list">
+          @for (doc of documents(); track doc.id) {
+            <div class="doc-item">
+              <app-icon nom="file-text" [taille]="12" />
+              <div class="flex-1">
+                <p class="text-sm" style="font-weight:600;">{{ LIBELLES_TYPE_DOCUMENT[doc.type] }}</p>
+                <p class="text-xs text-muted tabular-nums">{{ doc.uriMinIO }}</p>
+              </div>
+              <app-status-badge [label]="badgeRapatriement(doc.statutRapatriement).label" [tone]="badgeRapatriement(doc.statutRapatriement).tone" />
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <p class="text-md" style="margin-bottom: var(--space-4);">Historique du dossier</p>
+        <ul class="timeline">
+          @for (h of d.historique; track h.horodatage) {
+            <li>
+              <span class="timeline__dot"></span>
+              <div>
+                <p class="text-sm" style="font-weight:600;">{{ badgeDossier(h.statut).label }}</p>
+                <p class="text-xs text-muted">{{ formaterDate(h.horodatage) }} — {{ h.auteur }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="stack gap-6">
+      <div class="card card-pad" style="text-align:center;">
+        <app-icon nom="id-card" [taille]="16" />
+        <p class="text-sm text-muted" style="margin-top:var(--space-2);">Référence du dossier</p>
+        <p class="text-lg tabular-nums" style="font-weight:800;">{{ d.reference }}</p>
+      </div>
+      <div class="card card-pad">
+        <p class="text-sm text-muted" style="margin-bottom:var(--space-1);">Statut</p>
+        <app-status-badge [label]="badgeDossier(d.statut).label" [tone]="badgeDossier(d.statut).tone" />
+        @if (d.carteId) {
+          <div class="divider"></div>
+          <p class="text-sm text-muted" style="margin-bottom:var(--space-1);">Carte liée</p>
+          <p class="tabular-nums" style="font-weight:700; letter-spacing:0.04em;">{{ panAffiche() }}</p>
+          @if (carte()?.referenceAgentExterne) {
+            <p class="text-xs text-muted" style="margin-top:2px;">Activée via AgentPortal — réf. agent {{ carte()?.referenceAgentExterne }}</p>
+          }
+        }
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="card card-pad" style="text-align:center;">
+    <p>Dossier introuvable.</p>
+    <button type="button" class="btn btn-primary" style="margin-top:var(--space-4);" (click)="retour()">Retour à la liste</button>
+  </div>
+}

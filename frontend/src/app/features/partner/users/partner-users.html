@@ -1,0 +1,54 @@
+<app-page-header eyebrow="Portail Partenaire · Module" titre="Utilisateurs & rôles" description="Gérez les membres qui accèdent à votre espace partenaire et leurs permissions.">
+  <div actions>
+    <button type="button" class="btn btn-primary" (click)="ouvrirModal()">
+      <app-icon nom="plus" [taille]="14" /> Inviter un utilisateur
+    </button>
+  </div>
+</app-page-header>
+
+<div class="card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Dernier accès</th></tr></thead>
+      <tbody>
+        @for (u of utilisateurs(); track u.id) {
+          <tr>
+            <td>
+              <div class="row gap-2">
+                <app-avatar [nom]="u.nom" taille="sm" />
+                <span style="font-weight:600;">{{ u.nom }}</span>
+              </div>
+            </td>
+            <td class="text-secondary">{{ u.email }}</td>
+            <td><span class="badge badge-primary">{{ LIBELLES_ROLE[u.role] }}</span></td>
+            <td><span class="badge" [class]="u.actif ? 'badge-success' : 'badge-neutral'">{{ u.actif ? "Actif" : "Inactif" }}</span></td>
+            <td class="text-muted">{{ u.dernierAcces ? (u.dernierAcces | date: "dd/MM/yyyy HH:mm") : "Jamais connecté" }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-modal [ouvert]="modalOuverte()" titre="Inviter un utilisateur" (fermeture)="modalOuverte.set(false)">
+  <div class="field">
+    <label class="field-label field-required">Nom complet</label>
+    <input class="input" [(ngModel)]="nom" name="nom" />
+  </div>
+  <div class="field">
+    <label class="field-label field-required">Email professionnel</label>
+    <input class="input" type="email" [(ngModel)]="email" name="email" />
+    <app-field-help>Cette personne recevra un email avec un lien pour créer son mot de passe et accéder à votre espace.</app-field-help>
+  </div>
+  <div class="field">
+    <label class="field-label field-required">Rôle</label>
+    <select class="select" [(ngModel)]="role" name="role">
+      <option value="partenaire_admin">Administrateur partenaire</option>
+      <option value="partenaire_operateur">Opérateur (vente au quotidien)</option>
+    </select>
+    <app-field-help>L'administrateur peut gérer les identifiants API et l'équipe ; l'opérateur saisit uniquement des souscriptions et consulte les dossiers.</app-field-help>
+  </div>
+  <button type="button" class="btn btn-primary" style="width:100%;" [disabled]="enCours()" (click)="inviter()">
+    {{ enCours() ? "Envoi en cours..." : "Envoyer l'invitation" }}
+  </button>
+</app-modal>

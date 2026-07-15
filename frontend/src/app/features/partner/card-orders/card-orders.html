@@ -1,0 +1,46 @@
+<app-page-header eyebrow="Portail Partenaire · Module" titre="Commandes de cartes" description="Commandez des lots de cartes prépayées et suivez leur statut.">
+  <div actions>
+    <button type="button" class="btn btn-primary" (click)="ouvrirModal()">
+      <app-icon nom="plus" [taille]="14" /> Nouvelle commande
+    </button>
+  </div>
+</app-page-header>
+
+<div class="dash-grid dash-grid--stats">
+  <app-stat-card icone="layers" libelle="Total commandé" [valeur]="totalCommande() | number" accent="primary" />
+  <app-stat-card icone="wallet" libelle="Cartes vendues" [valeur]="totalVendues() | number" accent="violet" />
+  <app-stat-card icone="credit-card" libelle="Cartes activées" [valeur]="totalActivees() | number" accent="success" />
+  <app-stat-card icone="layers" libelle="Stock restant" [valeur]="stockRestant() | number" accent="warning" />
+</div>
+
+<div class="card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Quantité</th><th>Statut</th><th>Vendues</th><th>Activées</th><th>Date de commande</th></tr></thead>
+      <tbody>
+        @for (c of commandes(); track c.id) {
+          <tr>
+            <td class="tabular-nums" style="font-weight:600;">{{ c.quantite | number }}</td>
+            <td><app-status-badge [label]="badgeCommande(c.statut).label" [tone]="badgeCommande(c.statut).tone" /></td>
+            <td class="tabular-nums">{{ c.quantiteVendue | number }}</td>
+            <td class="tabular-nums">{{ c.quantiteActivee | number }}</td>
+            <td class="text-muted">{{ formaterDate(c.dateCommande) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" style="text-align:center; padding: var(--space-8);" class="text-muted">Aucune commande pour le moment.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-modal [ouvert]="modalOuverte()" titre="Commander un lot de cartes" (fermeture)="modalOuverte.set(false)">
+  <div class="field">
+    <label class="field-label field-required">Quantité de cartes</label>
+    <input class="input" type="number" min="1" [(ngModel)]="quantite" name="quantite" />
+    <app-field-help>Le nombre de cartes prépayées que vous souhaitez pouvoir vendre depuis votre stock. Ex. 5 000 cartes.</app-field-help>
+  </div>
+  <button type="button" class="btn btn-primary" style="width:100%;" [disabled]="enCours()" (click)="passerCommande()">
+    {{ enCours() ? "Envoi en cours..." : "Confirmer la commande" }}
+  </button>
+</app-modal>

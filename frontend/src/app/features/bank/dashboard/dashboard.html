@@ -1,0 +1,216 @@
+<app-page-header eyebrow="Portail Banque · Pilotage" titre="Tableau de bord" description="Vue décisionnelle temps réel de l'ensemble de la plateforme : ventes, dossiers KYC, transactions et service le plus sollicité.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporterVueEnsemble()">
+      <app-icon nom="download" [taille]="14" /> Exporter en Excel
+    </button>
+    <a routerLink="/banque/dossiers-kyc" class="btn btn-primary">
+      <app-icon nom="file-text" [taille]="14" /> Voir les dossiers KYC
+    </a>
+  </div>
+</app-page-header>
+
+<div class="hero card">
+  <div class="hero__texte">
+    <div class="hero__ligne-top">
+      <p class="text-md">Bonjour{{ prenomUtilisateur() ? ", " + prenomUtilisateur() : "" }} 👋</p>
+      <span class="hero__live"><span class="hero__live-dot"></span> Temps réel</span>
+    </div>
+    <p class="text-xs text-muted" style="margin-bottom: var(--space-3);">{{ dateAujourdhui() }} · {{ heureActuelle() }}</p>
+    <p class="hero__phrase">{{ phraseResume() }}</p>
+    @if (derniereActivite(); as t) {
+      <p class="text-xs text-muted" style="margin-top: var(--space-2);">
+        Dernière transaction enregistrée {{ ilYA(t.horodatage) }} — {{ t.montant | number }} {{ t.devise }} via {{ t.moyen }}.
+      </p>
+    }
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-bottom: var(--space-6);">
+  <app-kpi-progress [valeur]="cartesVendues()" [objectif]="OBJECTIF" libelle="Progression vers l'objectif d'1 000 000 de cartes prépayées vendues" />
+</div>
+
+<div class="dash-grid dash-grid--stats">
+  <app-stat-card icone="credit-card" libelle="Cartes vendues" [valeur]="cartesVendues() | number" sousLigne="Total cumulé" accent="primary" />
+  <app-stat-card
+    icone="wallet"
+    libelle="Montant encaissé"
+    [valeur]="(montantEncaisse() | number) + ' XAF'"
+    sousLigne="30 derniers jours"
+    accent="success"
+    [tendance]="evolutionMontantPct()"
+  />
+  <app-stat-card
+    icone="trending-up"
+    libelle="Taux de succès"
+    [valeur]="tauxSucces() + '%'"
+    sousLigne="Transactions, 30 derniers jours"
+    accent="violet"
+    [tendance]="evolutionTauxSuccesPts()"
+  />
+  <app-stat-card icone="clock" libelle="Délai moyen de traitement" [valeur]="delaiMoyen() + ' j'" sousLigne="Soumission → vente" accent="warning" />
+</div>
+
+<div class="dash-grid dash-grid--split">
+  <div class="card card-pad">
+    <div class="row" style="justify-content:space-between; margin-bottom: var(--space-5);">
+      <div>
+        <p class="text-md">Montant encaissé par jour</p>
+        <p class="text-xs text-muted">14 derniers jours, transactions réussies</p>
+      </div>
+    </div>
+    <app-bar-chart [donnees]="ventesParJourGraph()" suffixe=" XAF" />
+  </div>
+
+  <div class="card card-pad">
+    <p class="text-md" style="margin-bottom: var(--space-1);">Dossiers KYC par statut</p>
+    <p class="text-xs text-muted" style="margin-bottom: var(--space-5);">Vue d'ensemble de tous les dossiers</p>
+    <app-donut-chart [donnees]="dossiersParStatutGraph()" libelleCentre="Dossiers" />
+  </div>
+</div>
+
+<div class="dash-grid dash-grid--split">
+  <div class="card card-pad">
+    <p class="text-md" style="margin-bottom: var(--space-1);">Transactions par statut</p>
+    <p class="text-xs text-muted" style="margin-bottom: var(--space-5);">30 derniers jours</p>
+    <app-donut-chart [donnees]="repartitionTransactionsGraph()" libelleCentre="Transactions" />
+  </div>
+
+  <div class="card card-pad">
+    <p class="text-md" style="margin-bottom: var(--space-1);">Ventes par canal</p>
+    <p class="text-xs text-muted" style="margin-bottom: var(--space-5);">Cartes vendues, toutes périodes confondues</p>
+    <div class="canal-list">
+      @for (c of ventesParCanal(); track c.canal; let i = $index) {
+        <div class="canal-row">
+          <div class="row" style="justify-content:space-between;">
+            <span class="text-sm" style="font-weight:600;">{{ c.libelle }}</span>
+            <span class="text-sm tabular-nums text-muted">{{ c.total }} · {{ c.pct }}%</span>
+          </div>
+          <div class="canal-row__track">
+            <div class="canal-row__fill" [style.width.%]="c.pct" [style.background]="couleurCanal(i)"></div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: var(--space-6);">
+  <div class="row" style="justify-content:space-between; padding: var(--space-6) var(--space-6) 0;">
+    <div>
+      <p class="text-md">Service le plus sollicité</p>
+      <p class="text-xs text-muted">Identifié pour prioriser le dimensionnement et les tests de charge (ENF-SCA-02)</p>
+    </div>
+    @if (serviceLePlusSollicite(); as s) {
+      <span class="badge badge-critical">{{ s.service }}</span>
+    }
+  </div>
+  <app-table-shell>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Appels / minute</th>
+          <th>Temps de réponse moyen</th>
+          <th>Taux d'erreur</th>
+          <th>Volume de données / heure</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of metriquesServices(); track m.service) {
+          <tr [class.is-clickable]="false" [style.background]="m.service === serviceLePlusSollicite().service ? 'var(--color-primary-tint)' : ''">
+            <td style="font-weight:600;">{{ m.service }}</td>
+            <td class="tabular-nums">{{ m.appelsParMinute | number }}</td>
+            <td class="tabular-nums">{{ m.tempsReponseMoyenMs }} ms</td>
+            <td class="tabular-nums">{{ m.tauxErreurPct }} %</td>
+            <td class="tabular-nums">{{ m.volumeDonneesMoParHeure }} Mo</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-table-shell>
+</div>
+
+<div class="dash-grid dash-grid--split">
+  <div class="card card-pad">
+    <p class="text-md" style="margin-bottom: var(--space-1);">État du rapatriement NAS</p>
+    <p class="text-xs text-muted" style="margin-bottom: var(--space-5);">Documents KYC : MinIO → NAS (stockage réseau de la banque)</p>
+    <div class="dash-acs">
+      <div>
+        <p class="text-2xl tabular-nums" style="color:var(--color-success);">{{ etatRapatriement().rapatries }}</p>
+        <p class="text-xs text-muted">Rapatriés</p>
+      </div>
+      <div>
+        <p class="text-2xl tabular-nums" style="color:var(--color-warning);">{{ etatRapatriement().enAttente }}</p>
+        <p class="text-xs text-muted">En attente</p>
+      </div>
+      <div>
+        <p class="text-2xl tabular-nums" style="color:var(--color-critical);">{{ etatRapatriement().echecs }}</p>
+        <p class="text-xs text-muted">Échecs</p>
+      </div>
+    </div>
+    <a routerLink="/banque/parametres" class="text-sm text-primary-brand" style="font-weight:600;">Configurer la fréquence de rapatriement →</a>
+  </div>
+
+  <div class="card card-pad">
+    <p class="text-md" style="margin-bottom: var(--space-4);">Notifications envoyées</p>
+    <div class="notif-mini-grid">
+      <div><app-icon nom="mail" [taille]="14" /><span class="text-lg tabular-nums">{{ notificationsEnvoyees().email }}</span><span class="text-xs text-muted">Email</span></div>
+      <div><app-icon nom="smartphone" [taille]="14" /><span class="text-lg tabular-nums">{{ notificationsEnvoyees().sms }}</span><span class="text-xs text-muted">SMS</span></div>
+      <div><app-icon nom="bell" [taille]="14" /><span class="text-lg tabular-nums">{{ notificationsEnvoyees().in_app }}</span><span class="text-xs text-muted">In-app</span></div>
+      <div><app-icon nom="alert-triangle" [taille]="14" /><span class="text-lg tabular-nums">{{ notificationsEnvoyees().tauxEchecPct }}%</span><span class="text-xs text-muted">Échecs</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid dash-grid--split">
+  <div class="card">
+    <div class="row" style="justify-content:space-between; padding: var(--space-6) var(--space-6) var(--space-4);">
+      <p class="text-md">Top partenaires</p>
+      <a routerLink="/banque/partenaires" class="text-sm text-primary-brand" style="font-weight:600;">Tout voir →</a>
+    </div>
+    <app-table-shell>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Partenaire</th>
+            <th>Transactions</th>
+            <th>Encaissé</th>
+            <th>Cartes vendues</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of classementPartenaires().slice(0, 6); track c.partenaire.id) {
+            <tr>
+              <td>
+                <p style="font-weight:600;">{{ c.partenaire.nom }}</p>
+                <app-status-badge [label]="badgePartenaire(c.partenaire.statut).label" [tone]="badgePartenaire(c.partenaire.statut).tone" />
+              </td>
+              <td class="tabular-nums">{{ c.volumeTransactions }}</td>
+              <td class="tabular-nums">{{ c.montantEncaisse | number }} XAF</td>
+              <td class="tabular-nums">{{ c.cartesVendues }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-table-shell>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between; padding: var(--space-6) var(--space-6) var(--space-4);">
+      <p class="text-md">Activité récente</p>
+      <a routerLink="/banque/transactions" class="text-sm text-primary-brand" style="font-weight:600;">Tout voir →</a>
+    </div>
+    <ul class="dash-activite">
+      @for (t of activiteRecente(); track t.id) {
+        <li>
+          <span class="dash-activite__puce" [class]="'is-' + t.statut"></span>
+          <div class="flex-1">
+            <p class="text-sm">{{ t.payeur || "Client" }} — {{ t.moyen }}</p>
+            <p class="text-xs text-muted">{{ ilYA(t.horodatage) }}</p>
+          </div>
+          <p class="text-sm tabular-nums" style="font-weight:700;">{{ t.montant | number }} XAF</p>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

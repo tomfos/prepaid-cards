@@ -1,0 +1,56 @@
+<app-page-header eyebrow="Portail Banque · Module" titre="Tokens & identifiants API" description="Cycle de vie complet des identifiants de connexion à la gateway, partenaire par partenaire.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporter()">
+      <app-icon nom="download" [taille]="14" /> Exporter en Excel
+    </button>
+  </div>
+</app-page-header>
+
+<app-table-shell [vide]="credentials().length === 0" iconeVide="key" messageVide="Aucun identifiant pour ce filtre.">
+  <div toolbar>
+    <select class="select" style="max-width:240px;" [ngModel]="filtrePartenaire()" (ngModelChange)="filtrePartenaire.set($event)">
+      <option value="">Tous les partenaires</option>
+      @for (p of partenaires(); track p.id) {
+        <option [value]="p.id">{{ p.nom }}</option>
+      }
+    </select>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Partenaire</th>
+        <th>App ID</th>
+        <th>Secret</th>
+        <th>Statut</th>
+        <th>Émission</th>
+        <th>Expiration</th>
+        <th>Dernière utilisation</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of credentials(); track c.id) {
+        <tr>
+          <td style="font-weight:600;">{{ partenaireNom(c.partenaireId) }}</td>
+          <td class="tabular-nums">{{ c.appId }}</td>
+          <td class="tabular-nums text-muted">{{ c.secretApercu }}</td>
+          <td><app-status-badge [label]="badgeCredential(c.statut).label" [tone]="badgeCredential(c.statut).tone" /></td>
+          <td class="text-muted">{{ c.dateEmission | date: "dd/MM/yyyy" }}</td>
+          <td class="text-muted">{{ c.dateExpiration | date: "dd/MM/yyyy" }}</td>
+          <td class="text-muted">{{ c.derniereUtilisation ? ilYA(c.derniereUtilisation) : "Jamais utilisé" }}</td>
+          <td>
+            @if (c.statut === "actif") {
+              <div class="row gap-2">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="faireRotation(c.id)">
+                  <app-icon nom="refresh" [taille]="11" /> Rotation
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="revoquer(c.id)">Révoquer</button>
+              </div>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</app-table-shell>

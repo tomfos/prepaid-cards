@@ -1,0 +1,49 @@
+<app-page-header eyebrow="Portail Partenaire · Module" titre="Mes transactions" description="Suivi temps réel de vos propres transactions uniquement.">
+  <div actions>
+    <button type="button" class="btn btn-secondary" (click)="exporter()">
+      <app-icon nom="download" [taille]="14" /> Exporter
+    </button>
+  </div>
+</app-page-header>
+
+<div class="dash-grid dash-grid--stats-3">
+  <app-stat-card icone="activity" libelle="Sur la période" [valeur]="toutes().length" accent="primary" />
+  <app-stat-card icone="wallet" libelle="Encaissé" [valeur]="(encaisse() | number) + ' XAF'" accent="success" />
+  <app-stat-card icone="trending-up" libelle="Taux de succès" [valeur]="tauxSucces() + '%'" accent="violet" />
+</div>
+
+<app-table-shell [vide]="pagines().length === 0" iconeVide="activity" messageVide="Aucune transaction pour ces critères.">
+  <div toolbar>
+    <input class="input" style="max-width:240px;" placeholder="Rechercher payeur, référence..." [ngModel]="recherche()" (ngModelChange)="recherche.set($event); page.set(1)" />
+    <select class="select" style="max-width:160px;" [ngModel]="filtreStatut()" (ngModelChange)="filtreStatut.set($event); page.set(1)">
+      <option value="">Tous les statuts</option>
+      <option value="succes">Succès</option>
+      <option value="en_attente">En attente</option>
+      <option value="echec">Échec</option>
+    </select>
+    <select class="select" style="max-width:160px;" [ngModel]="filtreMoyen()" (ngModelChange)="filtreMoyen.set($event); page.set(1)">
+      <option value="">Tous les moyens</option>
+      <option value="OM">Orange Money</option>
+      <option value="MoMo">MTN MoMo</option>
+      <option value="SARA">SARA</option>
+    </select>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>Référence</th><th>Payeur</th><th>Moyen</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead>
+    <tbody>
+      @for (t of pagines(); track t.id) {
+        <tr>
+          <td style="font-weight:600;">{{ t.reference }}</td>
+          <td class="text-secondary">{{ t.payeur || "—" }}</td>
+          <td>{{ t.moyen }}</td>
+          <td class="tabular-nums">{{ t.montant | number }} {{ t.devise }}</td>
+          <td><app-status-badge [label]="badgeTransaction(t.statut).label" [tone]="badgeTransaction(t.statut).tone" /></td>
+          <td class="text-muted">{{ formaterDate(t.horodatage) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination [page]="page()" [totalElements]="toutes().length" [taillePage]="12" (pageChange)="changerPage($event)" />
+</app-table-shell>

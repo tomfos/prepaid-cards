@@ -1,0 +1,107 @@
+// =============================================================================
+// DESIGN TOKENS — Afriland First Bank / Plateforme Cartes Prépayées & KYC
+// Thème clair exclusivement (cahier des charges §10.2). Palette validée
+// CVD-safe (script dataviz : ΔE adjacent mini 24.2 sur les 8 teintes catégorielles).
+// =============================================================================
+
+:root {
+  // ---- Marque Afriland -------------------------------------------------
+  --color-primary: #c8102e; // rouge Afriland — actions principales, accents
+  --color-primary-hover: #a50d26;
+  --color-primary-active: #8a0b20;
+  --color-primary-tint: #fbe6e9; // fonds légers, badges, hover discret
+  --color-primary-tint-strong: #f5c9cf;
+
+  --color-black: #0b0b0b;
+  --color-ink: #1f2023; // texte principal
+  --color-ink-secondary: #52514e; // texte secondaire
+  --color-ink-muted: #898781; // labels, placeholders, axes
+  --color-line: #e1e0d9; // séparateurs, bordures discrètes
+  --color-line-strong: #c3c2b7; // bordures, axe de base
+  --color-surface: #ffffff; // cartes, panneaux
+  --color-surface-alt: #f9f9f7; // fond de page
+  --color-surface-sunken: #f4f3f1; // zones creuses (inputs, code)
+
+  // ---- Statuts (fixes, jamais réutilisés pour une série de graphique) --
+  --color-success: #0ca30c;
+  --color-success-tint: #e3f6e3;
+  --color-warning: #c98500; // texte foncé lisible (la valeur claire #fab219 est réservée aux marks graphiques)
+  --color-warning-tint: #fdf1da;
+  --color-serious: #c1512f; // variante texte lisible de #ec835a
+  --color-serious-tint: #fbe9e1;
+  --color-critical: #d03b3b;
+  --color-critical-tint: #fbe4e4;
+
+  // ---- Palette catégorielle graphiques (ordre fixe, ne jamais permuter) -
+  --chart-1: #c8102e; // rouge Afriland — série principale
+  --chart-2: #e87ba4; // magenta
+  --chart-3: #eb6834; // orange
+  --chart-4: #2a78d6; // bleu
+  --chart-5: #1baf7a; // aqua
+  --chart-6: #eda100; // jaune
+  --chart-7: #008300; // vert
+  --chart-8: #4a3aa7; // violet
+
+  --chart-good: #0ca30c;
+  --chart-warning: #fab219;
+  --chart-serious: #ec835a;
+  --chart-critical: #d03b3b;
+
+  --chart-surface: #fcfcfb;
+  --chart-grid: #e1e0d9;
+  --chart-axis: #c3c2b7;
+
+  // Rampe séquentielle rouge (progression / intensité — ex. objectif 1M cartes)
+  --seq-100: #fbdada;
+  --seq-200: #f3aeae;
+  --seq-300: #e87d7d;
+  --seq-400: #e34948;
+  --seq-500: #c22f2e;
+  --seq-600: #8f1e1e;
+  --seq-700: #5c1212;
+
+  // ---- Typographie ---------------------------------------------------------
+  // Échelle resserrée pour une densité d'information proche des maquettes de
+  // référence (Cash Collect First) : texte courant à 13px, pas 15px.
+  --font-sans:
+    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size-xs: 0.625rem; // 10px
+  --font-size-sm: 0.6875rem; // 11px
+  --font-size-base: 0.75rem; // 12px
+  --font-size-md: 0.8125rem; // 13px
+  --font-size-lg: 0.9375rem; // 15px
+  --font-size-xl: 1.0625rem; // 17px
+  --font-size-2xl: 1.25rem; // 20px
+  --font-size-3xl: 1.5rem; // 24px
+
+  // ---- Espacement (échelle resserrée) --------------------------------------
+  --space-1: 0.25rem; // 4px
+  --space-2: 0.375rem; // 6px
+  --space-3: 0.5rem; // 8px
+  --space-4: 0.75rem; // 12px
+  --space-5: 1rem; // 16px
+  --space-6: 1.25rem; // 20px
+  --space-8: 1.5rem; // 24px
+  --space-10: 2rem; // 32px
+  --space-12: 2.5rem; // 40px
+
+  // ---- Rayons / ombres -----------------------------------------------------
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(11, 11, 11, 0.06);
+  --shadow-md: 0 4px 16px rgba(11, 11, 11, 0.08);
+  --shadow-lg: 0 12px 32px rgba(11, 11, 11, 0.12);
+
+  --border-hairline: rgba(11, 11, 11, 0.1);
+
+  // ---- Mise en page ----------------------------------------------------
+  --sidebar-width: 220px;
+  --topbar-height: 52px;
+  --content-max-width: 1440px;
+
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms ease;
+}

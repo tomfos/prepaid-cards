@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.cred-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}

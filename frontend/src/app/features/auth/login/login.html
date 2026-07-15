@@ -1,0 +1,104 @@
+<div class="login">
+  <section class="login__brand">
+    <div class="login__brand-top">
+      <div class="login__logo">AFB</div>
+      <div>
+        <p class="text-md" style="color:#fff;">Afriland First Bank</p>
+        <p class="text-xs" style="color:rgba(255,255,255,.75);">Plateforme Cartes Prépayées</p>
+      </div>
+    </div>
+    <div class="login__brand-body">
+      <h1 class="text-3xl" style="color:#fff;">La passerelle unique pour vendre, vérifier et activer vos cartes prépayées.</h1>
+      <p class="login__brand-desc">
+        Un seul point d'entrée pour la banque, les agences, les FinTech et les établissements de microfinance : dossiers KYC centralisés, paiements suivis, cartes activées en toute sécurité, et données rapatriées vers les systèmes d'Afriland First Bank.
+      </p>
+      <ul class="login__brand-points">
+        <li><app-icon nom="shield" [taille]="14" /> Numéro de carte protégé de bout en bout</li>
+        <li><app-icon nom="activity" [taille]="14" /> Suivi des ventes en temps réel</li>
+        <li><app-icon nom="layers" [taille]="14" /> Objectif : 1 000 000 de cartes</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="login__form-panel">
+    <div class="login__form-card">
+      <h2 class="text-xl">Connexion à la plateforme</h2>
+      <p class="text-sm text-secondary" style="margin-bottom: var(--space-6);">
+        Choisissez votre profil pour accéder à votre espace.
+      </p>
+
+      <div class="tabs">
+        <button type="button" [class.is-active]="onglet() === 'employe'" (click)="choisirOnglet('employe')">
+          Employé Afriland
+        </button>
+        <button type="button" [class.is-active]="onglet() === 'partenaire'" (click)="choisirOnglet('partenaire')">
+          Partenaire (FinTech / EMF)
+        </button>
+      </div>
+
+      @if (erreur()) {
+        <div class="login__erreur">
+          <app-icon nom="alert-circle" [taille]="14" /> {{ erreur() }}
+        </div>
+      }
+
+      @if (onglet() === "employe") {
+        <form (ngSubmit)="connexionEmploye()">
+          <div class="field">
+            <label class="field-label field-required" for="identifiantAD">Identifiant Active Directory</label>
+            <input id="identifiantAD" class="input" name="identifiantAD" [(ngModel)]="identifiantAD" placeholder="ex. cecile.mvondo" autocomplete="username" />
+            <app-field-help>C'est l'identifiant réseau que vous utilisez déjà pour ouvrir votre session au bureau (Active Directory), le même que pour votre messagerie professionnelle.</app-field-help>
+          </div>
+          <div class="field">
+            <label class="field-label field-required" for="motDePasseEmploye">Mot de passe</label>
+            <input id="motDePasseEmploye" class="input" type="password" name="motDePasseEmploye" [(ngModel)]="motDePasseEmploye" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" [disabled]="enCours()">
+            {{ enCours() ? "Connexion en cours..." : "Se connecter" }}
+          </button>
+        </form>
+
+        <div class="login__demo">
+          <p class="text-xs text-muted" style="margin-bottom:6px;">Comptes de démonstration (prototype, sans mot de passe) :</p>
+          <div class="login__demo-chips">
+            <button type="button" (click)="remplirDemoEmploye('cecile.mvondo')">Admin — cecile.mvondo</button>
+            <button type="button" (click)="remplirDemoEmploye('solange.belinga')">Gestionnaire — solange.belinga</button>
+            <button type="button" (click)="remplirDemoEmploye('junior.kamga')">Agent — junior.kamga</button>
+            <button type="button" (click)="remplirDemoEmploye('romeo.biya')">Lecture seule — romeo.biya</button>
+          </div>
+        </div>
+      } @else {
+        <form (ngSubmit)="connexionPartenaire()">
+          <div class="field">
+            <label class="field-label field-required" for="emailPartenaire">Email professionnel</label>
+            <input id="emailPartenaire" class="input" type="email" name="emailPartenaire" [(ngModel)]="emailPartenaire" placeholder="vous@votre-entreprise.cm" autocomplete="username" />
+            <app-field-help>Utilisez l'adresse email qui a reçu le lien d'invitation vers la plateforme lors de votre onboarding par Afriland First Bank.</app-field-help>
+          </div>
+          <div class="field">
+            <label class="field-label field-required" for="motDePassePartenaire">Mot de passe</label>
+            <input id="motDePassePartenaire" class="input" type="password" name="motDePassePartenaire" [(ngModel)]="motDePassePartenaire" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" [disabled]="enCours()">
+            {{ enCours() ? "Connexion en cours..." : "Se connecter" }}
+          </button>
+        </form>
+
+        <div class="login__demo">
+          <p class="text-xs text-muted" style="margin-bottom:6px;">Comptes de démonstration :</p>
+          <div class="login__demo-chips">
+            <button type="button" (click)="remplirDemoPartenaire('partenariats@camccul.cm')">CamCCUL (EMF)</button>
+            <button type="button" (click)="remplirDemoPartenaire('tech@paynova.africa')">PayNova (FinTech)</button>
+          </div>
+        </div>
+      }
+
+      <div class="divider"></div>
+      <p class="text-sm text-center">
+        Vous êtes un client ?
+        <a routerLink="/kyc/souscription" class="text-primary-brand" style="font-weight:600;">Souscrire à une carte</a>
+        ou
+        <a routerLink="/kyc/suivi" class="text-primary-brand" style="font-weight:600;">suivre mon dossier</a>.
+      </p>
+    </div>
+  </section>
+</div>

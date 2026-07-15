@@ -1,0 +1,93 @@
+<app-page-header eyebrow="Portail Banque · Module" titre="Paramètres" description="Réglages globaux de la plateforme, modifiables sans intervention informatique." />
+
+<div class="tabs">
+  <button type="button" [class.is-active]="onglet() === 'rapatriement'" (click)="onglet.set('rapatriement')">
+    <app-icon nom="database" [taille]="12" /> Rapatriement NAS
+  </button>
+  <button type="button" [class.is-active]="onglet() === 'tokens'" (click)="onglet.set('tokens')">
+    <app-icon nom="key" [taille]="12" /> Tokens API
+  </button>
+  <button type="button" [class.is-active]="onglet() === 'securite'" (click)="onglet.set('securite')">
+    <app-icon nom="shield" [taille]="12" /> Sécurité
+  </button>
+  <button type="button" [class.is-active]="onglet() === 'sauvegarde'" (click)="onglet.set('sauvegarde')">
+    <app-icon nom="server" [taille]="12" /> Sauvegarde
+  </button>
+</div>
+
+@if (onglet() === "rapatriement") {
+  <div class="card card-pad" style="max-width:560px;">
+    <p class="text-md" style="margin-bottom: var(--space-5);">Fréquence de rapatriement MinIO → NAS</p>
+
+    <div class="field">
+      <label class="field-label field-required">Fréquence (en heures)</label>
+      <input class="input" type="number" min="1" [(ngModel)]="frequenceRapatriementHeures" name="frequenceRapatriementHeures" />
+      <app-field-help>Le système transfère automatiquement les documents KYC (selfies, CNI, reçus) depuis MinIO vers le NAS (stockage réseau) de la banque selon cette fréquence.</app-field-help>
+    </div>
+    <div class="field">
+      <label class="field-label field-required">Rétention MinIO après rapatriement confirmé (jours)</label>
+      <input class="input" type="number" min="0" [(ngModel)]="retentionMinIOJours" name="retentionMinIOJours" />
+      <app-field-help>Durée pendant laquelle les documents restent disponibles dans MinIO après confirmation du rapatriement, avant purge définitive.</app-field-help>
+    </div>
+    <button type="button" class="btn btn-secondary" style="margin-bottom:var(--space-5);" (click)="enregistrerParametre('Rapatriement NAS')">Enregistrer</button>
+
+    <div class="divider"></div>
+    <p class="text-sm" style="margin-bottom:var(--space-1);">
+      <strong class="tabular-nums">{{ etatDocuments().length }}</strong> document(s) en attente de rapatriement.
+    </p>
+    <div class="row gap-3">
+      <button type="button" class="btn btn-primary" [disabled]="enCoursRapatriement()" (click)="lancerRapatriementMaintenant()">
+        <app-icon nom="refresh" [taille]="13" /> {{ enCoursRapatriement() ? "Rapatriement en cours..." : "Lancer le rapatriement maintenant" }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="exporterDocumentsNas()">
+        <app-icon nom="download" [taille]="13" /> Exporter les documents (Excel)
+      </button>
+    </div>
+  </div>
+}
+
+@if (onglet() === "tokens") {
+  <div class="card card-pad" style="max-width:560px;">
+    <p class="text-md" style="margin-bottom: var(--space-5);">Durée de vie des identifiants API</p>
+    <div class="field">
+      <label class="field-label field-required">Durée de validité par défaut (jours)</label>
+      <input class="input" type="number" min="1" [(ngModel)]="dureeVieTokenJours" name="dureeVieTokenJours" />
+      <app-field-help>Durée avant expiration automatique d'un nouveau token généré pour un partenaire.</app-field-help>
+    </div>
+    <div class="field">
+      <label class="field-label field-required">Alerte avant expiration (jours)</label>
+      <input class="input" type="number" min="1" [(ngModel)]="seuilAlerteExpirationJours" name="seuilAlerteExpirationJours" />
+      <app-field-help>Le partenaire et la banque reçoivent une notification ce nombre de jours avant l'expiration d'un token.</app-field-help>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="enregistrerParametre('Tokens API')">Enregistrer</button>
+  </div>
+}
+
+@if (onglet() === "securite") {
+  <div class="card card-pad" style="max-width:560px;">
+    <p class="text-md" style="margin-bottom: var(--space-5);">Sécurité des sessions</p>
+    <div class="field">
+      <label class="field-label field-required">Expiration après inactivité (minutes)</label>
+      <input class="input" type="number" min="1" [(ngModel)]="dureeSessionInactiveMinutes" name="dureeSessionInactiveMinutes" />
+      <app-field-help>Une session sans activité au-delà de cette durée est automatiquement fermée.</app-field-help>
+    </div>
+    <label class="row gap-2" style="margin-bottom: var(--space-5); cursor:pointer;">
+      <input type="checkbox" [(ngModel)]="mfaAdminsActive" name="mfaAdminsActive" />
+      <span class="text-sm">Exiger une double authentification (MFA) pour les profils administrateurs</span>
+    </label>
+    <button type="button" class="btn btn-secondary" (click)="enregistrerParametre('Sécurité')">Enregistrer</button>
+  </div>
+}
+
+@if (onglet() === "sauvegarde") {
+  <div class="card card-pad" style="max-width:560px;">
+    <p class="text-md" style="margin-bottom: var(--space-2);">Sauvegarde et restauration</p>
+    <p class="text-sm text-secondary" style="margin-bottom: var(--space-5);">
+      Déclenchez une sauvegarde complète des données de la plateforme, ou restaurez un point de sauvegarde précédent.
+    </p>
+    <div class="row gap-3">
+      <button type="button" class="btn btn-primary" (click)="simulerSauvegarde()"><app-icon nom="download" [taille]="13" /> Lancer une sauvegarde</button>
+      <button type="button" class="btn btn-secondary">Voir l'historique des sauvegardes</button>
+    </div>
+  </div>
+}

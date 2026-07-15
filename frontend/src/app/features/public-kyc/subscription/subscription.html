@@ -1,0 +1,123 @@
+<div class="public-page">
+  <header class="public-header">
+    <div class="public-header__brand">
+      <div class="public-header__logo">AFB</div>
+      <div>
+        <p class="text-md">Afriland First Bank</p>
+        <p class="text-xs text-muted">Souscription à une carte prépayée @if (partenaire()?.codePartenaire !== 'AFB_BANQUE') { via {{ partenaire()?.nom }} }</p>
+      </div>
+    </div>
+    <a routerLink="/kyc/suivi" class="text-sm text-primary-brand" style="font-weight:600;">Suivre un dossier existant →</a>
+  </header>
+
+  <div class="public-container">
+    <div class="card card-pad" style="margin-bottom: var(--space-6);">
+      <app-stepper [etapes]="etapes" [etapeActive]="etapeActive()" />
+    </div>
+
+    <div class="card card-pad">
+      @if (etapeActive() === 0) {
+        <h2 class="text-lg" style="margin-bottom: var(--space-1);">Vos informations d'identité</h2>
+        <p class="text-sm text-secondary" style="margin-bottom: var(--space-6);">
+          Ces informations doivent correspondre exactement à celles de votre Carte Nationale d'Identité (CNI). Elles serviront à créer votre dossier et à vérifier votre identité.
+        </p>
+
+        <div class="grid grid-2">
+          <div class="field">
+            <label class="field-label field-required">Nom</label>
+            <input class="input" name="nom" [(ngModel)]="nom" placeholder="ex. Mvondo" />
+            <app-field-help>Votre nom de famille, tel qu'il apparaît sur votre CNI.</app-field-help>
+          </div>
+          <div class="field">
+            <label class="field-label field-required">Prénom</label>
+            <input class="input" name="prenom" [(ngModel)]="prenom" placeholder="ex. Cécile" />
+            <app-field-help>Votre prénom, tel qu'il apparaît sur votre CNI.</app-field-help>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label field-required">Numéro de CNI</label>
+          <input class="input" name="numeroCNI" [(ngModel)]="numeroCNI" placeholder="ex. 123456789A" />
+          <app-field-help>Le numéro inscrit sur votre Carte Nationale d'Identité. Il permet de vérifier que le document photographié à l'étape suivante correspond bien à votre déclaration.</app-field-help>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="field">
+            <label class="field-label field-required">Numéro de téléphone</label>
+            <input class="input" name="telephone" [(ngModel)]="telephone" placeholder="+237 6XX XXX XXX" />
+            <app-field-help>Ce numéro recevra un SMS à chaque étape importante (paiement reçu, carte activée).</app-field-help>
+          </div>
+          <div class="field">
+            <label class="field-label field-required">Adresse email</label>
+            <input class="input" type="email" name="email" [(ngModel)]="email" placeholder="vous@email.com" />
+            <app-field-help>Utilisée pour vous envoyer la confirmation de votre dossier et vous permettre de le retrouver plus tard.</app-field-help>
+          </div>
+        </div>
+      }
+
+      @if (etapeActive() === 1) {
+        <h2 class="text-lg" style="margin-bottom: var(--space-1);">Vérification de votre identité</h2>
+        <p class="text-sm text-secondary" style="margin-bottom: var(--space-6);">
+          Prenez une photo de vous (selfie) puis photographiez le recto et le verso de votre CNI. Ces documents permettent à un agent de confirmer que vous êtes bien le titulaire du dossier.
+        </p>
+
+        <app-file-capture titre="Votre photo (selfie)" mode="camera" (capture)="selfie = $event" />
+        <app-field-help>Placez votre visage bien visible et éclairé, sans lunettes de soleil ni couvre-chef, comme pour une photo d'identité.</app-field-help>
+
+        <div class="divider"></div>
+
+        <app-file-capture titre="CNI — recto (face avec la photo)" mode="fichier" (capture)="cniRecto = $event" />
+        <app-field-help>Importez une photo nette du côté de votre CNI qui contient votre photo et vos informations personnelles.</app-field-help>
+
+        <app-file-capture titre="CNI — verso (face arrière)" mode="fichier" (capture)="cniVerso = $event" />
+        <app-field-help>Importez une photo nette du côté arrière de votre CNI. Assurez-vous que le texte est lisible.</app-field-help>
+      }
+
+      @if (etapeActive() === 2) {
+        <h2 class="text-lg" style="margin-bottom: var(--space-1);">Vérifiez votre dossier avant envoi</h2>
+        <p class="text-sm text-secondary" style="margin-bottom: var(--space-6);">
+          Relisez attentivement vos informations. Une fois soumis, votre dossier sera transmis à Afriland First Bank pour vérification.
+        </p>
+
+        <dl class="recap">
+          <div><dt>Nom complet</dt><dd>{{ prenom }} {{ nom }}</dd></div>
+          <div><dt>Numéro de CNI</dt><dd>{{ numeroCNI }}</dd></div>
+          <div><dt>Téléphone</dt><dd>{{ telephone }}</dd></div>
+          <div><dt>Email</dt><dd>{{ email }}</dd></div>
+          <div><dt>Canal</dt><dd>{{ partenaire()?.nom }}</dd></div>
+        </dl>
+
+        <div class="recap__photos">
+          @if (selfie) { <img [src]="selfie" alt="Selfie" /> }
+          @if (cniRecto) { <img [src]="cniRecto" alt="CNI recto" /> }
+          @if (cniVerso) { <img [src]="cniVerso" alt="CNI verso" /> }
+        </div>
+      }
+
+      <div class="public-actions">
+        @if (etapeActive() > 0) {
+          <button type="button" class="btn btn-secondary" (click)="precedent()">
+            <app-icon nom="chevron-left" [taille]="14" /> Précédent
+          </button>
+        } @else {
+          <span></span>
+        }
+
+        @if (etapeActive() < 2) {
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="(etapeActive() === 0 && !etape1Valide) || (etapeActive() === 1 && !etape2Valide)"
+            (click)="suivant()"
+          >
+            Continuer <app-icon nom="chevron-right" [taille]="14" />
+          </button>
+        } @else {
+          <button type="button" class="btn btn-primary" [disabled]="envoiEnCours()" (click)="soumettre()">
+            {{ envoiEnCours() ? "Envoi en cours..." : "Soumettre mon dossier" }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

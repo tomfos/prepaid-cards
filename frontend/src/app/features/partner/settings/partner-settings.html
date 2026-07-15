@@ -1,0 +1,62 @@
+<app-page-header eyebrow="Portail Partenaire · Module" titre="Paramètres" description="Identité visuelle, notifications et sécurité de votre espace partenaire." />
+
+<div class="tabs">
+  <button type="button" [class.is-active]="onglet() === 'marque'" (click)="onglet.set('marque')">
+    <app-icon nom="building" [taille]="12" /> Marque & identité
+  </button>
+  <button type="button" [class.is-active]="onglet() === 'notifications'" (click)="onglet.set('notifications')">
+    <app-icon nom="bell" [taille]="12" /> Notifications
+  </button>
+  <button type="button" [class.is-active]="onglet() === 'securite'" (click)="onglet.set('securite')">
+    <app-icon nom="shield" [taille]="12" /> Sécurité
+  </button>
+</div>
+
+@if (onglet() === "marque") {
+  <div class="card card-pad" style="max-width:560px;">
+    <p class="text-md" style="margin-bottom: var(--space-1);">Logo & identité visuelle</p>
+    <p class="text-sm text-secondary" style="margin-bottom: var(--space-4);">Affiché sur vos pages de souscription clé en main.</p>
+    <div class="row gap-4" style="margin-bottom: var(--space-6);">
+      <div class="settings-logo">{{ partenaire()?.nom?.slice(0, 2) }}</div>
+      <button type="button" class="btn btn-secondary btn-sm"><app-icon nom="upload" [taille]="12" /> Téléverser un logo</button>
+    </div>
+
+    <p class="text-sm" style="font-weight:600; margin-bottom: var(--space-3);">Couleur principale</p>
+    <div class="settings-swatches">
+      @for (c of COULEURS; track c) {
+        <button type="button" class="settings-swatch" [style.background]="c" [class.is-selected]="couleurSelectionnee() === c" (click)="couleurSelectionnee.set(c)"></button>
+      }
+    </div>
+
+    <p class="text-sm text-muted" style="margin: var(--space-4) 0;">Aperçu :</p>
+    <button type="button" class="btn" style="color:#fff; width:fit-content;" [style.background]="couleurSelectionnee()">Payer maintenant</button>
+
+    <button type="button" class="btn btn-primary" style="margin-top: var(--space-6);" (click)="enregistrerMarque()">Enregistrer</button>
+  </div>
+}
+
+@if (onglet() === "notifications") {
+  <div class="card card-pad" style="max-width:560px;">
+    <p class="text-md" style="margin-bottom: var(--space-5);">Canaux de notification</p>
+    <label class="row gap-2" style="margin-bottom: var(--space-3); cursor:pointer;">
+      <input type="checkbox" [(ngModel)]="notifEmail" name="notifEmail" /> <span class="text-sm">Recevoir les notifications par email</span>
+    </label>
+    <label class="row gap-2" style="margin-bottom: var(--space-3); cursor:pointer;">
+      <input type="checkbox" [(ngModel)]="notifSms" name="notifSms" /> <span class="text-sm">Recevoir les notifications par SMS</span>
+    </label>
+    <label class="row gap-2" style="margin-bottom: var(--space-5); cursor:pointer;">
+      <input type="checkbox" [(ngModel)]="notifInApp" name="notifInApp" /> <span class="text-sm">Notifications dans l'application</span>
+    </label>
+    <button type="button" class="btn btn-primary" (click)="enregistrerNotifications()">Enregistrer</button>
+  </div>
+}
+
+@if (onglet() === "securite") {
+  <div class="card card-pad" style="max-width:560px;">
+    <p class="text-md" style="margin-bottom: var(--space-2);">Sécurité de l'espace</p>
+    <p class="text-sm text-secondary" style="margin-bottom: var(--space-5);">
+      Les tokens d'accès API se gèrent depuis la section "Tokens API". Cette section couvre la sécurité de votre espace utilisateur.
+    </p>
+    <button type="button" class="btn btn-secondary" (click)="enregistrerSecurite()">Réinitialiser le mot de passe de l'administrateur</button>
+  </div>
+}
